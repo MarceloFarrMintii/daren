@@ -6,13 +6,13 @@
 </h1>
 
 <p align="center">
-  <strong>TikTok Shop 达人合作开源工作台，支持本地模拟店铺。</strong>
+  <strong>可自托管的 TikTok Shop 达人建联与样品跟进开源工作台。</strong>
 </p>
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="docs/operator.zh-CN.md">操作手册</a> · <a href="docs/integrations/README.zh-CN.md">开发者指南</a> · <a href="docs/integrations/openapi.json">OpenAPI</a> · <a href="LICENSE">AGPL-3.0-only</a>
 </p>
 
-在本地试一遍达人合作流程。筛选达人，审核智能体起草的邀约，再追踪寄出的样品有没有带来作品。模拟店铺中有 **180 位虚拟达人**。控制台、REST API、MCP 和命令行共用同一套发送规则和操作日志。
+在本地筛选达人，人工审核智能体起草的邀约，再追踪寄出的样品有没有带来作品。模拟店铺中有 **180 位虚拟达人**。控制台、REST API、MCP 和命令行共用同一套发送规则和操作日志。
 
 > **仅供单人本地演示。** 达人、图片、商品、消息和销售数据均为模拟数据。无需 TikTok 账号或 AI 订阅。真实店铺接口尚未验证。PostSprig 是独立项目，与 TikTok 无隶属关系，未获 TikTok 背书。
 

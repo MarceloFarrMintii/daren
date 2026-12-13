@@ -6,7 +6,7 @@
 </h1>
 
 <p align="center">
-  <strong>An open-source workspace for TikTok Shop affiliate workflows.</strong>
+  <strong>An open-source workspace for TikTok Shop creator outreach and sample tracking.</strong>
 </p>
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/operator.md">Operator guide</a> · <a href="docs/integrations/README.md">Developer guide</a> · <a href="docs/integrations/openapi.json">OpenAPI</a> · <a href="LICENSE">AGPL-3.0-only</a>
