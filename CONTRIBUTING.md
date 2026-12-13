@@ -13,6 +13,8 @@ npm run dev        # http://127.0.0.1:3000, demo shop, data in .data/
 
 No TikTok account or credentials are needed. Do not connect a real shop to develop or test.
 
+On npm 10, the React, import and JSX accessibility plugins bundled with `eslint-config-next` can report peer ranges ending at ESLint 9. This project uses ESLint 10 with the Next.js compatibility layer. Use the lockfile with `npm ci` and verify with `npm run lint`. The demo does not require forced dependency installation.
+
 ## Checks
 
 CI runs these in order. Run the relevant ones before opening a pull request:
