@@ -112,6 +112,8 @@ Messages with an unfilled `{{placeholder}}` are always refused.
 
 ## Demo identifiers
 
+If you pass a campaign ID to planning or sending, choose an `active` campaign. An unknown, draft or ended campaign returns HTTP `422`. The dashboard checks campaign status again when approving a pending invitation.
+
 Stable after every seed or reset: campaigns `cmp_vitc` (active) and `cmp_spf` (done); products `pr_vitc`, `pr_barrier`, `pr_spf`, `pr_lip`, `pr_retinal`, `pr_guasha`; conversations `cv_1`–`cv_16`; sample requests `sa_1`–`sa_12` (`sa_1`–`sa_6` start `PENDING`). Creator ids look like `cr_…`; get them from `GET /api/v1/creators`. Creator endpoints also accept a handle.
 
 New ids are generated as `<prefix>_<random>`: `cmp_`, `or_` (outreach record), `cv_`, `m_`, `sa_`, `ac_`.

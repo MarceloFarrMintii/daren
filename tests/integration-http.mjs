@@ -303,6 +303,15 @@ async function anonymousPhase() {
   const plan = await raw("POST", "/api/v1/outreach/plan", { body: { campaignId: "cmp_vitc", limit: 3 } })
   check(plan.status === 200 && plan.json.data.items.length === 3, "REST plans outreach without sending", plan.text)
 
+  const endedPlan = await raw("POST", "/api/v1/outreach/plan", { body: { campaignId: "cmp_spf" } })
+  check(endedPlan.status === 422 && /not active/.test(endedPlan.json?.error), "REST rejects plans for an ended campaign")
+  const endedSend = await raw("POST", "/api/v1/outreach/send", { body: {
+    campaignId: "cmp_spf", items: [{ creatorId: plan.json.data.items[0].creator.id, message: "Try the sample" }]
+  } })
+  check(endedSend.status === 422 && /not active/.test(endedSend.json?.error), "REST refuses outreach for an ended campaign")
+  const endedCli = await cli(["send", "cmp_spf", "--limit", "1"])
+  check(endedCli.code !== 0 && /not active/.test(endedCli.stderr), "CLI refuses an ended campaign")
+
   const status = await cli(["status", "--json"])
   check(status.code === 0 && status.json?.mode === "demo", "CLI status --json", status.stderr || status.stdout)
   const campaigns = await cli(["campaigns", "--json"])
@@ -321,6 +330,8 @@ async function anonymousPhase() {
     const names = tools.map((t) => t.name)
     check(["shop_overview", "plan_outreach", "send_outreach", "create_campaign"].every((n) => names.includes(n)), "MCP lists tools over HTTP", names)
     check(!names.includes("update_guardrails"), "MCP does not expose guardrail edits")
+    const inactive = await client.callTool({ name: "plan_outreach", arguments: { campaignId: "cmp_spf" } })
+    check(inactive.isError && /not active/.test(inactive.content[0]?.text), "MCP refuses an ended campaign")
     const o = await call("shop_overview")
     check(o.mode === "demo", "MCP shop_overview")
     const c = await call("create_campaign", { name: mcpCampaign, productId })

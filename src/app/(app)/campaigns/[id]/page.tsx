@@ -34,7 +34,11 @@ export default async function CampaignPage({ params }: PageProps<"/campaigns/[id
           </details>
         </div>
       </section>
-      {campaign.status !== "done" ? <Planner campaignId={campaign.id} /> : <p className="text-sm text-muted-foreground">{t("This campaign has ended.", "此活动已结束。")}</p>}
+      {campaign.status === "active" ? <Planner campaignId={campaign.id} /> : (
+        <p className="text-sm text-muted-foreground">
+          {campaign.status === "done" ? t("This campaign has ended.", "此活动已结束。") : t("This campaign is a draft.", "此活动仍为草稿。")}
+        </p>
+      )}
       {records.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-semibold">{t("Recent invitations","最近邀约")}</h2>

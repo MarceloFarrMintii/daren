@@ -112,6 +112,8 @@ Input: same as [`POST /campaigns`](rest-api.md#post-apiv1campaigns): `name` (2â€
 
 ### 7. plan_outreach
 
+When supplying a campaign to this tool or `send_outreach`, use an `active` entry from `list_campaigns`. Unknown and inactive campaign IDs return tool errors.
+
 Input: same as [`POST /outreach/plan`](rest-api.md#post-apiv1outreachplan): `campaignId`, `productId`, `filters`, `template`, `commissionRate`, `limit` (1â€“100, default 20).
 
 Output: `{ campaign (name), product (title), quota, items: [{ creator (slim), fit, why, draft, blocked? }] }`. `blocked` is present only when the guardrails refuse the draft. Sends nothing, queues nothing and changes no shop data; the only write is one `outreach.plan` audit-log entry, which is why it carries `readOnlyHint: true`. Rewrite each `draft` for the creator before `send_outreach`.

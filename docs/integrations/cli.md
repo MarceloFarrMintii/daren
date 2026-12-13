@@ -4,6 +4,8 @@ Source: `bin/afilia.mjs`. A thin client over [REST v1](rest-api.md); it has no l
 
 ## Run
 
+Use `campaigns` to find an active campaign before `plan` or `send`. In the seeded demo, use `cmp_vitc`. The ended campaign `cmp_spf` is retained only for its history.
+
 ```bash
 npm run dev                 # in another terminal
 npm run cli -- status       # same as: node bin/afilia.mjs status

@@ -117,7 +117,7 @@ export function registerTools(server: McpServer) {
     "plan_outreach",
     {
       title: "Plan outreach",
-      description: "Pick the best creators not yet contacted and draft one message each from the template. Returns fit, reasons and any guardrail blocks. Sends nothing and changes no shop data: it only writes one audit-log entry (outreach.plan). Rewrite the drafts to be specific to each creator before send_outreach.",
+      description: "When using a campaign, choose one with active status. Pick the best creators not yet contacted and draft one message each from the template. Returns fit, reasons and any guardrail blocks. Sends nothing and changes no shop data: it only writes one audit-log entry (outreach.plan). Rewrite the drafts to be specific to each creator before send_outreach.",
       inputSchema: S.planOutreach,
       annotations: READ,
     },
@@ -140,7 +140,7 @@ export function registerTools(server: McpServer) {
     "send_outreach",
     {
       title: "Send outreach",
-      description: "Invite creators on TikTok Shop with one personalized message each (plus the product's collaboration card). Guardrails are checked per creator. Result per creator: sent, pending_approval (queued for a human, the default) or blocked with reasons. Not idempotent: do not resend queued or blocked items unchanged.",
+      description: "Invite creators on TikTok Shop with one personalized message each (plus the product's collaboration card). Only active campaigns accept invitations. Guardrails are checked per creator. Result per creator: sent, pending_approval (queued for a human, the default) or blocked with reasons. Not idempotent: do not resend queued or blocked items unchanged.",
       inputSchema: S.sendOutreach,
       annotations: { ...WRITE, idempotentHint: false },
     },

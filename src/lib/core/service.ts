@@ -196,6 +196,15 @@ export async function createCampaign(
 
 /* ---------------------------------------------------------------- outreach */
 
+/** Historical campaigns stay visible, but cannot be used to start new outreach. */
+function activeCampaign(campaigns: Campaign[], id: string, productId?: string): Campaign {
+  const campaign = campaigns.find((c) => c.id === id)
+  if (!campaign) throw new Error(`Unknown campaign ${id}`)
+  if (campaign.status !== "active") throw new Error(`Campaign ${id} is not active`)
+  if (productId !== undefined && productId !== campaign.productId) throw new Error("The product must match this campaign")
+  return campaign
+}
+
 const pendingFor = (s: { outreach: OutreachRecord[] }, creatorId: string, exceptId?: string) =>
   s.outreach.some((o) => o.creatorId === creatorId && o.status === "pending_approval" && o.id !== exceptId)
 
@@ -215,6 +224,7 @@ async function guardrailContext(creator: Creator, text: string, conversations: C
     settings: s.guardrails,
     quota,
     history: s.outreach,
+    campaigns: s.campaigns,
     doNotContact: s.doNotContact,
     unansweredInThread: conv ? trailingSellerMessages(conv) : 0,
     existingRelationship: !!conv,
@@ -229,12 +239,10 @@ export async function planOutreach(
 ) {
   const shop = provider()
   const s = load()
-  const campaign = input.campaignId ? s.campaigns.find((c) => c.id === input.campaignId) : undefined
-  if (input.campaignId && !campaign) throw new Error(`Unknown campaign ${input.campaignId}`)
+  const campaign = input.campaignId === undefined ? undefined : activeCampaign(s.campaigns, input.campaignId, input.productId)
   const productId = input.productId ?? campaign?.productId
   const products = await shop.listProducts()
   const product = products.find((p) => p.id === productId)
-  if (campaign && productId !== campaign.productId) throw new Error("The product must match this campaign")
   if (productId && !product) throw new Error("Unknown product")
   const filters: CreatorFilters = { ...(campaign?.filters ?? {}), ...(input.filters ?? {}) }
   const template = input.template ?? campaign?.template ?? DEFAULT_TEMPLATE
@@ -264,8 +272,7 @@ export async function planOutreach(
 export async function draftFor(input: { campaignId: string; creatorIds: string[] }) {
   const shop = provider()
   const s = load()
-  const campaign = s.campaigns.find((c) => c.id === input.campaignId)
-  if (!campaign) throw new Error(`Unknown campaign ${input.campaignId}`)
+  const campaign = activeCampaign(s.campaigns, input.campaignId)
   const product = (await shop.listProducts()).find((p) => p.id === campaign.productId)
   const conversations = await shop.listConversations()
   const pool = await shop.searchCreators({ limit: 200 })
@@ -289,10 +296,8 @@ export async function sendOutreach(
 ): Promise<SendResult[]> {
   const shop = provider()
   const s = load()
-  const campaign = input.campaignId ? s.campaigns.find((c) => c.id === input.campaignId) : undefined
-  if (input.campaignId && !campaign) throw new Error(`Unknown campaign ${input.campaignId}`)
+  const campaign = input.campaignId === undefined ? undefined : activeCampaign(s.campaigns, input.campaignId, input.productId)
   const productId = input.productId ?? campaign?.productId
-  if (campaign && productId !== campaign.productId) throw new Error("The product must match this campaign")
   if (productId && !(await shop.listProducts()).some(p => p.id === productId)) throw new Error("Unknown product")
   const initiallyQueued = needsApproval(s.guardrails, source)
   const conversations = [...(await shop.listConversations())]
@@ -319,6 +324,14 @@ export async function sendOutreach(
     try {
       const context = await guardrailContext(creator, item.message, conversations, 0)
       const reasons = checkOutreach(context)
+      // A long batch may have waited for another invitation to finish.
+      if (campaign) {
+        try {
+          activeCampaign(context.campaigns, campaign.id, productId)
+        } catch (e) {
+          reasons.push((e as Error).message)
+        }
+      }
       // Enabling review while this request is preparing must catch the batch.
       // Disabling it must never auto-send a draft submitted for review.
       const queue = initiallyQueued || needsApproval(context.settings, source)
@@ -394,7 +407,7 @@ export async function decideApprovals(ids: string[], approve: boolean, source: S
             : checkOutreach(await guardrailContext(creator, rec.text, conversations, 0, rec.id))
         if (!reasons.length) {
           try {
-            const campaign = s.campaigns.find((c) => c.id === rec.campaignId)
+            const campaign = rec.campaignId === undefined ? undefined : activeCampaign(load().campaigns, rec.campaignId, rec.productId)
             const productId = rec.productId ?? campaign?.productId
             conversationId = (await shop.sendMessage(rec.creatorId, { text: rec.text, productId, commissionRate: campaign?.commissionRate })).conversationId
             remember(conversations, rec.creatorId, conversationId)

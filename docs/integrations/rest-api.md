@@ -117,7 +117,7 @@ Body (all optional):
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `campaignId` | string | Unknown → `422`. Supplies product, filters, template, commission |
+| `campaignId` | string | Unknown or inactive → `422`. Supplies product, filters, template, commission |
 | `productId` | string 1–150, trimmed | Must exist and match the campaign if provided. A mismatch returns `422` |
 | `filters` | [CreatorFilters](#creatorfilters) | Merged over the campaign's filters |
 | `template` | string ≤ 2000 | Overrides the campaign's template |
@@ -132,7 +132,7 @@ Candidates are skipped when already in a conversation, not eligible this week, u
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `campaignId` | string | no | Unknown → `422`. Links records to the campaign and supplies the product |
+| `campaignId` | string | no | Unknown or inactive → `422`. Links records to the campaign and supplies the product |
 | `productId` | string 1–150, trimmed | no | Product for the collaboration card. Must exist and match any specified campaign |
 | `items` | array of `{ creatorId, message }`, 1–100 | yes | `creatorId`: id or handle. `message`: 1–2000 characters, sent as written |
 
@@ -156,6 +156,7 @@ Strings returned in `reasons` / `blocked` (numbers vary):
 | Reason | Meaning |
 | --- | --- |
 | `Unknown creator` | No creator with that id or handle |
+| `Campaign <id> is not active`, `Unknown campaign <id>`, `The product must match this campaign` | A campaign changed while an invitation was waiting. The invitation is blocked before sending |
 | `Creator appears more than once in this batch` | Duplicate in `items` |
 | `Another message to this creator is being sent right now` | Concurrent request in the same server process |
 | `Creator is on the do-not-contact list` | Operator blocked this creator |

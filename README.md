@@ -29,6 +29,8 @@ npm run dev
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000). The demo starts with no `.env` file. Use **中文** in the header to switch languages. Sample conversations and catalog data stay in English.
 
+If port 3000 is in use, run `npm run dev -- --port 3211` instead. Open [127.0.0.1:3211](http://127.0.0.1:3211) and use that port in every example. In the terminal for the CLI and MCP walkthrough, run `export AFILIA_URL=http://127.0.0.1:3211` on macOS or Linux, or `$env:AFILIA_URL="http://127.0.0.1:3211"` in PowerShell.
+
 1. Choose **Try approval demo**. It queues up to three template drafts for the Vitamin C campaign. No model is called.
 2. In **Approvals**, read the first invitation. Choose **Approve & send** on one and **Reject** on another. Only the approved invitation reaches the simulator.
 3. In **Agent & API → Guardrails**, set **Invites per 24 hours** to `0` and save. Approve the last draft. Check **Audit log** to see why the server blocked it. Restore the cap to `60`.
@@ -51,6 +53,8 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). The demo starts with no `.env` fil
 | Send directly from the dashboard | Takes effect immediately in the simulator if the checks pass. |
 | Reply in the inbox or accept or decline a sample request | Takes effect immediately, including through an integration. |
 | Change rules, decide queued invitations, edit do-not-contact or record sample milestones | Dashboard only. |
+
+When you specify a campaign, it must be active. Ended campaigns stay visible for reference. The server checks the campaign again before sending a queued invitation.
 
 New conversations use weekly quota. With the default 10% reserve, outreach stops at 270 of 300 weekly slots. The reserve stays unused by all interfaces. Blocked phrases and do-not-contact apply to invitations and replies. The [operator guide](docs/operator.md) covers the other limits and CSV exports.
 

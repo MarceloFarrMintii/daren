@@ -104,6 +104,8 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 ## 演示数据标识
 
+规划或发出邀约时，若指定推广活动，该活动必须处于 `active` 状态。控制台通过审核时还会复核活动状态及商品匹配关系。已结束的活动仍保留历史记录。
+
 每次初始化或重置后保持不变：推广活动 `cmp_vitc`（进行中）与 `cmp_spf`（已结束）；商品 `pr_vitc`、`pr_barrier`、`pr_spf`、`pr_lip`、`pr_retinal`、`pr_guasha`；会话 `cv_1`–`cv_16`；样品申请 `sa_1`–`sa_12`（`sa_1`–`sa_6` 初始为 `PENDING`）。达人 ID 形如 `cr_…`，请从 `GET /api/v1/creators` 获取；达人相关接口也接受 handle。
 
 ---
@@ -172,13 +174,13 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 模板占位符：`{{first_name}}`、`{{name}}`、`{{handle}}`、`{{category}}`、`{{product}}`、`{{commission}}`、`{{gmv}}`、`{{followers}}`。未知占位符，或佣金率未知时的 `{{commission}}`，会保留在文本中并被防护规则拦截。
 
-**POST /outreach/plan**（字段均可选）：`campaignId`（未知则 `422`）、`productId`、`filters`（覆盖在推广活动筛选条件之上）、`template`、`commissionRate`（1–80）、`limit`（1–100，默认 20）。已在会话中、本周不可邀约、粉丝不足、在免打扰名单或已在审核队列中的达人会被跳过。返回 `{campaign?, product?, items: [{creator, score, reasons, message, blocked}], quota, guardrails}`；`blocked` 为空表示可以发送。
+**POST /outreach/plan**（字段均可选）：`campaignId`（活动不存在或不在进行中则返回 `422`）、`productId`、`filters`（覆盖在推广活动筛选条件之上）、`template`、`commissionRate`（1–80）、`limit`（1–100，默认 20）。已在会话中、本周不可邀约、粉丝不足、在免打扰名单或已在审核队列中的达人会被跳过。返回 `{campaign?, product?, items: [{creator, score, reasons, message, blocked}], quota, guardrails}`；`blocked` 为空表示可以发送。
 
 **POST /outreach/send**
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `campaignId` | 字符串 | 否 | 未知则 `422` |
+| `campaignId` | 字符串 | 否 | 活动不存在或不在进行中则返回 `422` |
 | `productId` | 字符串 1–150 | 否 | 合作卡片对应的商品 |
 | `items` | `{creatorId, message}` 数组，1–100 条 | 是 | `message` 1–2000 字符，按原文发送 |
 

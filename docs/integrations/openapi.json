@@ -456,7 +456,7 @@
           "Outreach"
         ],
         "summary": "Plan outreach (sends nothing)",
-        "description": "Ranks creators not yet contacted, eligible, above the follower minimum, not on do-not-contact and not already queued, then drafts one message each and runs the guardrails. Sends nothing; writes one `outreach.plan` audit entry. Unknown campaign → 422.",
+        "description": "Ranks creators not yet contacted, eligible, above the follower minimum, not on do-not-contact and not already queued, then drafts one message each and runs the guardrails. Sends nothing; writes one `outreach.plan` audit entry. Unknown or inactive campaign → 422.",
         "x-postsprig-effect": "audit-only",
         "requestBody": {
           "required": true,
@@ -509,7 +509,7 @@
           "Outreach"
         ],
         "summary": "Send or queue invitations",
-        "description": "Checks guardrails per creator. With `requireApproval` on (the default), every item that passes is stored as `pending_approval` and nothing reaches creators until a human approves it in the dashboard. With it off, items are sent and use weekly quota. Per-item failures return 200 with `status: blocked`. Not idempotent. Unknown campaign → 422.",
+        "description": "Checks guardrails per creator. With `requireApproval` on (the default), every item that passes is stored as `pending_approval` and nothing reaches creators until a human approves it in the dashboard. With it off, eligible invitations are sent directly. New conversations use weekly quota. Per-item failures return 200 with `status: blocked`. Not idempotent. Unknown or inactive campaign → 422.",
         "x-postsprig-effect": "write-external",
         "requestBody": {
           "required": true,
@@ -2499,7 +2499,7 @@
         }
       },
       "Unprocessable": {
-        "description": "The service refused the request (unknown campaign, product, conversation or sample; reply guardrail; storage error).",
+        "description": "The service refused the request (unknown or inactive campaign, unknown product, conversation or sample, reply guardrail or storage error).",
         "content": {
           "application/json": {
             "schema": {
