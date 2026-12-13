@@ -1,129 +1,103 @@
-# PostSprig
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/postsprig-on-dark.svg">
+    <img src="docs/media/postsprig-on-light.svg" width="268" alt="PostSprig">
+  </picture>
+</h1>
 
-**The open-source, agent-native affiliate manager for TikTok Shop.**
+<p align="center">
+  <strong>An open-source workspace for TikTok Shop affiliate workflows.</strong>
+</p>
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/operator.md">Operator guide</a> · <a href="docs/integrations/README.md">Developer guide</a> · <a href="docs/integrations/openapi.json">OpenAPI</a> · <a href="LICENSE">AGPL-3.0-only</a>
+</p>
 
-Find creators, invite them, answer them and ship samples from a dashboard, a REST API, a CLI or any MCP agent (Claude, Cursor, OpenClaw…). Guardrails run on the server, so an agent can work your affiliate program without spamming creators or burning your weekly quota.
+Plan creator invitations, review the exact words an agent proposes, and track which samples lead to posts. Run it on your machine with **180 simulated creators**. The dashboard, REST API, MCP server and CLI share the same rules and activity log.
 
-Local demo with simulated data. Live shop support is experimental. Not affiliated with or endorsed by TikTok.
+> **Local demo for one operator.** All creators, images, products, messages and sales are simulated. No TikTok account or AI subscription is required. The live adapter has not been verified against TikTok Shop. Not affiliated with or endorsed by TikTok.
 
+[![The English dashboard of a simulated skincare shop, showing sales, invitations, the inbox and sample requests](docs/media/overview-en.webp)](docs/operator.md)
+
+## Run it locally
+
+Use Node.js **22.22.0 or later** and npm. From the source directory, run the following commands in a terminal.
+
+```sh
+npm ci
+npm run dev
 ```
-Dashboard ─┐
-REST API ──┼──► PostSprig core ──► guardrails ──► TikTok Shop Affiliate Seller API
-MCP ───────┤      (plan, send, inbox,          (quota, cooldown,     (or the built-in demo shop)
-CLI ───────┘       samples, audit log)          5-message limit…)
+
+Open [127.0.0.1:3000](http://127.0.0.1:3000). The demo starts with no `.env` file. Use **中文** in the header to switch languages. Sample conversations and catalog data stay in English.
+
+1. Choose **Try approval demo**. It queues up to three template drafts for the Vitamin C campaign. No model is called.
+2. In **Approvals**, read the first invitation. Choose **Approve & send** on one and **Reject** on another. Only the approved invitation reaches the simulator.
+3. In **Agent & API → Guardrails**, set **Invites per 24 hours** to `0` and save. Approve the last draft. Check **Audit log** to see why the server blocked it. Restore the cap to `60`.
+4. In **Samples → Follow up**, open a draft. Try `Can we chat on WhatsApp?` in the simulated shop. The server flags a blocked phrase. Close the dialog and use **Record post** to log the sample outcome manually.
+
+<details>
+<summary>Watch the walkthrough (animated GIF) or open a still image</summary>
+
+![A simulated approval, a rejection, a blocked message, invitation limits and a manually recorded sample post](docs/media/demo-en.gif)
+
+[Creator search](docs/media/creators-en.webp) · [Approvals](docs/media/approvals-en.webp) · [Inbox](docs/media/inbox-en.webp) · [Samples](docs/media/samples-en.webp)
+</details>
+
+## What needs approval?
+
+| Action | Default behaviour |
+| --- | --- |
+| Plan invitations | Produces drafts and an audit entry. No send and no quota use. |
+| Submit outreach through MCP, REST or CLI | Eligible invitations wait for an operator. Only one pending draft per creator. Rules run again on approval. |
+| Send directly from the dashboard | Takes effect immediately in the simulator if the checks pass. |
+| Reply in the inbox or accept or decline a sample request | Takes effect immediately, including through an integration. |
+| Change rules, decide queued invitations, edit do-not-contact or record sample milestones | Dashboard only. |
+
+New conversations use weekly quota. With the default 10% reserve, outreach stops at 270 of 300 weekly slots. The reserve stays unused by all interfaces. Blocked phrases and do-not-contact apply to invitations and replies. The [operator guide](docs/operator.md) covers the other limits and CSV exports.
+
+A delivered sample becomes eligible for **one manual follow-up after seven days** without a post. The 21-day posting rate includes only deliveries with a full 21 days of observation. It stays undefined until at least one delivery qualifies.
+
+## Connect a tool
+
+Keep the server running and use a second terminal. These examples target the default local demo.
+
+```sh
+npm run cli -- status
+npm run cli -- plan cmp_vitc --limit 3
+curl -fsS http://127.0.0.1:3000/api/v1/overview
 ```
+
+To run a scripted MCP client, keep **Review agent invitations** enabled and run `npm run demo:agent`. It connects over HTTP, plans up to three drafts, submits them for review and can mark a waiting conversation as read. Open [Approvals](http://127.0.0.1:3000/approvals) to inspect the results. The script checks demo mode and the review setting. It uses templates.
+
+| Interface | Where to start |
+| --- | --- |
+| MCP · 15 tools and one prompt | [Streamable HTTP setup](docs/integrations/mcp.md) at `http://127.0.0.1:3000/api/mcp` · [agent instructions](skills/afilia/SKILL.md) |
+| REST · 20 operations including the index | [Endpoint reference](docs/integrations/rest-api.md) · [OpenAPI 3.1](docs/integrations/openapi.json) · `GET /api/v1` |
+| CLI | [Commands and flags](docs/integrations/cli.md) · `npm run cli -- help` |
+
+Ask a connected agent to *plan three Vitamin C invitations, show the exact text and stop before submitting*. For replies and sample decisions, request explicit confirmation in your agent client. The application has no approval queue for those actions.
 
 ## Access
 
-Use the unconfigured demo on loopback only. Before configuring TikTok or enabling API authentication, set both POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY to different random secrets. Sign in to the dashboard as admin with the first secret. REST and MCP use the second as a bearer token. Use HTTPS outside localhost. Keep both settings when a connection is stored. Approval decisions and guardrail edits are dashboard-only. This is a single-operator prototype.
+Keep the demo bound to loopback. Anyone with access to an unauthenticated local instance can act as the operator. To separate a dashboard user from an integration, set **both** secrets in `.env.local` to different random values and restart the app.
 
-The CLI, environment variables and storage paths keep their original afilia identifiers for compatibility.
-
-## Run it locally (2 minutes, no TikTok account)
-
-```bash
-npm install
-npm run dev            # http://localhost:3000
-```
-
-It starts on a **demo shop** with 180 simulated creators, a weekly outreach quota, creators that reply in real time, and sample requests. Data lives in `.data/afilia.json`. Reset it from *TikTok Shop → Reset demo data*.
-
-## Connect an agent
-
-```bash
-claude mcp add --transport http afilia http://localhost:3000/api/mcp
-```
-
-Then ask: *"Run my weekly affiliate routine"* (prompt `weekly_affiliate_routine`) or *"Plan and send 10 invites for the Vitamin C campaign."*
-
-| Tool | What it does |
+| Surface | Credential |
 | --- | --- |
-| `shop_overview` | KPIs, quota, funnel, pending approvals, unread |
-| `search_creators` / `get_creator` | Marketplace search ranked by fit (0–100) with reasons |
-| `list_products`, `list_campaigns`, `create_campaign` | Campaign setup |
-| `plan_outreach` | Ranks fresh creators, drafts a message each, runs guardrails. Sends nothing |
-| `send_outreach` | One personalized message per creator plus a collaboration card |
-| `list_inbox`, `read_conversation`, `reply_to_creator` | Creator chat |
-| `list_sample_requests`, `review_sample_requests` | Free-sample approvals |
-| `get_report`, `get_guardrails` | Results, and the rules agents must follow (read-only) |
+| Dashboard | HTTP Basic, user `admin` and `POSTSPRIG_ADMIN_PASSWORD` |
+| REST and MCP | `Authorization: Bearer` with `AFILIA_API_KEY` |
 
-By default, messages from agents, the API and the CLI wait in **Approvals** until a human approves them. Turn that off in *Agent & API → Guardrails* once you trust your agent.
+See [.env.example](.env.example) and the [security policy](SECURITY.md). One missing secret or two identical values result in HTTP 503. The activity log labels the calling tool. It cannot verify a person's identity.
 
-A ready-made skill for agents is in [`skills/afilia/SKILL.md`](skills/afilia/SKILL.md).
+Use one server process and persistent local storage. Demo data lives in `.data/afilia.json` unless `AFILIA_DATA_DIR` is set. **Shop settings → Reset demo data** discards local changes. Back up the file first if needed. The CLI name `afilia`, `AFILIA_*` settings and storage names remain for compatibility.
 
-## REST API and CLI
-
-`GET /api/v1` lists every endpoint. Examples:
-
-```bash
-curl "localhost:3000/api/v1/creators?category=Fashion&minFollowers=50000"
-curl -X POST localhost:3000/api/v1/outreach/plan -H 'content-type: application/json' -d '{"campaignId":"cmp_vitc","limit":10}'
-
-AFILIA_URL=http://localhost:3000 npm run cli -- status
-npm run cli -- send cmp_vitc --limit 10
-npm run cli -- inbox --unread
-```
-
-Set `AFILIA_API_KEY` to require `Authorization: Bearer <key>` on the API and MCP server. **Always set it when deployed.**
-
-## Guardrails
-
-Checked for every message, whoever sends it:
-
-- TikTok's weekly creator-outreach quota, with a share reserved for humans
-- At most N unanswered messages per creator (TikTok's hard limit is 5)
-- Cooldown before re-inviting a creator, daily cap, minimum followers
-- Do-not-contact list and TikTok's outreach eligibility
-- Blocked phrases (keeps conversations on TikTok: no WhatsApp, off-platform payment…)
-- Unfilled `{{placeholders}}` and 2,000-character limit
-
-Every action lands in an audit log tagged *You / Agent / API / CLI*.
-
-## Going live with a real shop
-
-1. Create an app in TikTok Shop Partner Center (`partner.tiktokshop.com`, or the US Partner Center for US shops). A seller can create a **custom app** for their own shop, and it is approved instantly. Enable the Affiliate Seller scopes.
-2. Test with a sandbox seller (*Development Kits → Sandbox → Seller test accounts*).
-3. Copy `.env.example` to `.env.local`, fill `TIKTOK_APP_KEY`, `TIKTOK_APP_SECRET` and `TIKTOK_SERVICE_ID`, and set the redirect URL to `<your-url>/api/auth/tiktok/callback`.
-4. Open *TikTok Shop → Connect shop*.
-
-The signed API client (`src/lib/tiktok`) implements TikTok's HMAC-SHA256 request signing, token exchange and retries. Endpoint paths follow the Affiliate Seller API docs (Dec 2026). Response field mapping in `live-shop.ts` is defensive and **must be verified against a sandbox shop** before production use.
-
-## Deploy to Vercel
-
-```bash
-vercel deploy
-```
-
-Set `AFILIA_API_KEY` (and the TikTok variables when you go live). The JSON store writes to `/tmp` on Vercel, which works for a demo but resets between instances. Use a real database (Postgres or Redis) for production. That is the next item on the roadmap.
+The experimental adapter under [src/lib/tiktok](src/lib/tiktok/) is outside this demo. Keep `AFILIA_MODE=demo`. Do not use production credentials or expose this instance as a public service.
 
 ## Development
 
-```bash
-npm test          # unit, API and MCP integration tests (vitest)
-npm run typecheck
-npm run demo:agent  # runs an agent loop over real HTTP MCP against a running server
+```sh
+npx playwright install chromium
+npm run verify
 ```
 
-Stack: Next.js 16, shadcn/ui on Vercel's UI SDK (Luma style), Geist, Recharts, `mcp-handler` + MCP SDK v2, zod.
+The verification suite runs ESLint, type checks, Vitest, a production build, HTTP integration checks and browser tests. Tests use isolated demo stores. For a second browser after the build, install WebKit with `npx playwright install webkit` and run `POSTSPRIG_BROWSER=webkit npm run test:e2e` on macOS or Linux.
 
-```
-src/lib/tiktok     signed TikTok Shop client, OAuth, live ShopProvider
-src/lib/demo       deterministic demo shop (same interface)
-src/lib/core       service, guardrails, scoring/templating, store
-src/lib/api        REST router + schemas
-src/lib/mcp        MCP tools and prompt
-src/app            dashboard, /api/v1, /api/mcp, OAuth callback
-bin/afilia.mjs     CLI
-```
-
-## Roadmap
-
-- Postgres store and multi-shop workspaces
-- Webhooks for new messages and sample requests (TikTok affiliate webhooks)
-- Rules engine for auto-approving samples
-- Creator-side tools (affiliates finding products and requesting samples)
-- Hosted cloud with managed TikTok app approval
-
-## License
-
-AGPL-3.0. Self-host freely; if you offer it as a service, share your changes.
+[Contributing](CONTRIBUTING.md) · [Core rules](src/lib/core/guardrails.ts) · [Demo data](src/lib/demo/) · [License](LICENSE)

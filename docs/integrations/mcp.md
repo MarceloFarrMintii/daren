@@ -29,13 +29,13 @@ JSON-configured clients:
 
 With a key, add `"headers": { "Authorization": "Bearer <AFILIA_API_KEY>" }` next to `url`.
 
-End-to-end check against a running server (lists tools, plans, personalizes, sends; in the default setup the sends are queued for approval):
+The scripted demo checks that the simulated shop and invitation review are enabled. It lists tools, prepares up to three template invitations, queues eligible drafts and can mark a conversation as read.
 
 ```bash
 AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent
 ```
 
-Every MCP action is recorded with source `mcp`.
+Actions that write audit entries through the MCP server use the source `mcp`. Reads such as listing products do not create entries.
 
 ## Behaviour common to all tools
 

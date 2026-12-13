@@ -9,6 +9,7 @@ REST API、MCP 服务和 CLI 调用同一个服务层（`src/lib/core/service.ts
 ## 快速开始（本地演示）
 
 ```bash
+npm ci
 npm run dev                      # 服务地址 http://127.0.0.1:3000
 curl -s http://127.0.0.1:3000/api/v1/overview
 npm run cli -- status
@@ -91,7 +92,7 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 | 规则 | 默认值 | 作用 |
 | --- | --- | --- |
-| `maxMessagesBeforeReply` | 2（平台上限 5） | 未获回复的卖家消息达到此数时阻止邀约。消息回复可再多一条，但不超过 5 |
+| `maxMessagesBeforeReply` | 2（模拟店铺上限 5） | 未获回复的卖家消息达到此数时阻止邀约。消息回复可再多一条，但不超过 5 |
 | `cooldownDays` | 30 | 无进行中会话、且在此期间已被发送过邀约的达人会被阻止 |
 | `dailyCap` | 60 | 过去 24 小时内已发送的邀约数（所有来源） |
 | `minFollowers` | 1000 | 粉丝数更少的达人会被阻止 |
@@ -215,8 +216,10 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 ```bash
 claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
-AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent   # 对运行中的服务做端到端检查
+AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent   # 仅在模拟店铺且开启审核时运行
 ```
+
+演示脚本会通过模板起草最多三条邀约并提交审核，还可能把一条待回复的会话标记为已读。同一服务进程内的发送与审核操作会按顺序核对每日上限和每周额度，避免并发操作超额。
 
 通用行为：输出为一条文本内容，内容是 JSON；所有工具的错误都以 `isError: true` 返回，文本为错误信息（输入校验失败的文本以 `Input validation error:` 开头）。标注（仅供客户端参考）：只读工具及 `plan_outreach` 为 `readOnlyHint: true`；写入工具为 `destructiveHint: false`；`reply_to_creator` 与 `review_sample_requests` 为“立即”类，标注 `destructiveHint: true, idempotentHint: false`，表示效果立即生效且无法撤回。工具返回的达人为精简格式 `{id, handle: "@…", name, followers, gmv30d, engagement, avgViews, categories, eligible}`，其中 `engagement` 为**百分比**（REST 中为 0–1 的 `engagementRate`）；排序结果另含 `fit`、`why`。工具输出中的时间为 ISO 8601 字符串。
 

@@ -8,7 +8,7 @@ Use Node.js 22.22.2 (the version CI runs).
 
 ```bash
 npm ci
-npm run dev        # http://localhost:3000, demo shop, data in .data/
+npm run dev        # http://127.0.0.1:3000, demo shop, data in .data/
 ```
 
 No TikTok account or credentials are needed. Do not connect a real shop to develop or test.
@@ -36,7 +36,7 @@ npm run test:e2e
 - Approval decisions and guardrail edits stay dashboard-only.
 - The dashboard uses `POSTSPRIG_ADMIN_PASSWORD` (Basic auth as `admin`). REST and MCP use `AFILIA_API_KEY` (bearer). Keep them separate.
 - The CLI, environment variables and storage paths keep their `afilia` names for compatibility.
-- Keep pull requests focused, and update `README.md` when behavior changes.
+- Keep pull requests focused, and update both `README.md` and `README.zh-CN.md` when behavior changes.
 
 ## Sensitive data
 

@@ -1,6 +1,6 @@
 # PostSprig operator guide
 
-How to run your affiliate program from the PostSprig dashboard: what each page does, what to expect when you click, and where the limits are.
+Use the dashboard to explore creator invitations, sample requests and follow-ups in a simulated shop.
 
 [简体中文](operator.zh-CN.md) · [Project README](../README.md) · [中文 README](../README.zh-CN.md) · [Integrations (REST, MCP, CLI)](integrations/README.md)
 
@@ -24,11 +24,11 @@ How to run your affiliate program from the PostSprig dashboard: what each page d
 ## Start the demo
 
 ```bash
-npm install
+npm ci
 npm run dev     # http://127.0.0.1:3000
 ```
 
-No TikTok account, API key or `.env` file is needed. The first page load creates the demo data. Keep the server on `127.0.0.1` or `localhost`: without credentials, other hostnames get `403`. To require sign-in, see [Access](../README.md#access).
+Use Node.js 22.22.0 or later. No TikTok account, API key or `.env` file is needed. The first page load creates the demo data. Keep the server on `127.0.0.1` or `localhost`: without credentials, other hostnames get `403`. To require sign-in, see [Access](../README.md#access).
 
 The header shows a **Demo data** badge, an **Auto-refresh** toggle (the page refreshes every 12 seconds, but not while you are typing) and a **中文** button that switches the whole dashboard to Simplified Chinese.
 

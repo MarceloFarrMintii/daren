@@ -15,6 +15,7 @@ Developer reference for driving PostSprig from code: the REST API, the MCP serve
 ## Quick start (local demo)
 
 ```bash
+npm ci
 npm run dev                      # serves http://127.0.0.1:3000
 curl -s http://127.0.0.1:3000/api/v1/overview
 npm run cli -- status
@@ -64,7 +65,7 @@ Guardrail `requireApproval` is `true` by default.
 | Change guardrails, including `requireApproval` | **No** (`PATCH /api/v1/guardrails` → `405`, no MCP tool) | Dashboard **Agent & API** only |
 | Do-not-contact list, demo reset, sample milestones | **No** | Dashboard only |
 
-When the operator approves, the guardrails run again; a message that no longer passes becomes `blocked`. Dashboard sends (`ui`) never queue.
+When the operator approves, the guardrails run again; a message that no longer passes becomes `blocked`. Dashboard sends (`ui`) take effect immediately. In a single process, the final checks on sends and approvals run one at a time so concurrent operations cannot share the last invitation slot.
 
 Because replies and sample decisions are immediate and cannot be undone, the MCP server instructions and the `weekly_affiliate_routine` prompt tell agents to show the exact reply or decision and get explicit operator confirmation before either, and both tools carry `destructiveHint: true` so clients that honour hints ask first. `plan_outreach` / `POST /outreach/plan` only writes an audit entry.
 
@@ -99,7 +100,7 @@ Default guardrails, enforced on the server for every source:
 
 | Guardrail | Default | Effect |
 | --- | --- | --- |
-| `maxMessagesBeforeReply` | 2 (platform maximum 5) | Outreach is blocked once this many seller messages are unanswered. Inbox replies may go one further, never past 5 |
+| `maxMessagesBeforeReply` | 2 (demo maximum 5) | Outreach is blocked once this many seller messages are unanswered. Inbox replies may go one further, never past 5 |
 | `cooldownDays` | 30 | A creator with no open conversation who was sent outreach within this window is blocked |
 | `dailyCap` | 60 | Sent outreach in the last 24 hours, all sources |
 | `minFollowers` | 1000 | Smaller creators are blocked |

@@ -47,7 +47,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Open-source, agent-native affiliate manager for TikTok Shop: dashboard, REST API, MCP server and CLI.",
+  "description": "Open-source simulator for TikTok Shop affiliate workflows with a bilingual dashboard, REST, MCP and CLI.",
   "license": "AGPL-3.0-only",
   "bin": {
     "afilia": "bin/afilia.mjs"
