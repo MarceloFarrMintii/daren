@@ -7,6 +7,7 @@ for (const [language,width,height] of [["en",1440,960],["zh-Hans",390,844]] as c
     test.setTimeout(110000)
     await p.setViewportSize({width,height})
     if(language==="zh-Hans"){
+      await p.goto("/")
       await p.getByRole("button",{name:/Switch to Simplified Chinese/}).click()
       await expect(p.locator("html")).toHaveAttribute("lang","zh-Hans")
     }
