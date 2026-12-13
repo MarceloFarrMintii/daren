@@ -3,8 +3,8 @@
 //
 //   npm run build && node tests/integration-http.mjs
 //
-// Boots its own server on a free loopback port with a fresh temporary AFILIA_DATA_DIR,
-// AFILIA_MODE=demo and generated secrets that are never printed. It covers REST, the CLI
+// Boots its own server on a free loopback port with a fresh temporary DAREN_DATA_DIR,
+// DAREN_MODE=demo and generated secrets that are never printed. It covers REST, the CLI
 // (--json), MCP over HTTP with the official SDK client, anonymous and authenticated
 // modes, misconfigured secrets, and persistence across a restart. A network guard in the
 // test, server and CLI processes refuses any connection that is not loopback, so the test
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const NEXT_BIN = path.join(ROOT, "node_modules", "next", "dist", "bin", "next")
-const CLI = path.join(ROOT, "bin", "afilia.mjs")
+const CLI = path.join(ROOT, "bin", "daren.mjs")
 const READY_TIMEOUT_MS = 60_000
 const REQUEST_TIMEOUT_MS = 30_000
 
@@ -63,7 +63,7 @@ dns.promises.lookup = function (host, ...rest) {
 // Variables that could point the app at a real shop or change auth. Set to "" so they
 // override anything in .env files (Next never replaces a variable that already exists).
 const SCRUBBED = [
-  "AFILIA_API_KEY", "POSTSPRIG_ADMIN_PASSWORD", "AFILIA_URL", "VERCEL",
+  "DAREN_API_KEY", "DAREN_ADMIN_PASSWORD", "DAREN_URL", "VERCEL",
   "TIKTOK_APP_KEY", "TIKTOK_APP_SECRET", "TIKTOK_SERVICE_ID", "TIKTOK_REGION",
   "TIKTOK_ACCESS_TOKEN", "TIKTOK_SHOP_CIPHER", "TIKTOK_SHOP_NAME",
 ]
@@ -94,7 +94,7 @@ function check(cond, label, detail) {
 
 /* ------------------------------------------------------------------ setup */
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "postsprig-it-"))
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "daren-it-"))
 const dataDir = path.join(tmp, "data")
 const guardFile = path.join(tmp, "net-guard.cjs")
 fs.writeFileSync(guardFile, GUARD_SOURCE, { mode: 0o600 })
@@ -108,8 +108,8 @@ function childEnv(extra) {
     ...env,
     NODE_OPTIONS: `--require "${guardFile}"`,
     NEXT_TELEMETRY_DISABLED: "1",
-    AFILIA_MODE: "demo",
-    AFILIA_DATA_DIR: dataDir,
+    DAREN_MODE: "demo",
+    DAREN_DATA_DIR: dataDir,
     ...extra,
   }
 }
@@ -218,7 +218,7 @@ function cli(args, key, entry = CLI) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [entry, ...args], {
       cwd: ROOT,
-      env: childEnv({ AFILIA_URL: server.base, ...(key ? { AFILIA_API_KEY: key } : {}) }),
+      env: childEnv({ DAREN_URL: server.base, ...(key ? { DAREN_API_KEY: key } : {}) }),
       stdio: ["ignore", "pipe", "pipe"],
     })
     let stdout = ""
@@ -240,7 +240,7 @@ function cli(args, key, entry = CLI) {
 let sdk
 async function mcp(key) {
   sdk ??= await import("@modelcontextprotocol/client")
-  const client = new sdk.Client({ name: "postsprig-integration-test", version: "1.0.0" })
+  const client = new sdk.Client({ name: "daren-integration-test", version: "1.0.0" })
   const transport = new sdk.StreamableHTTPClientTransport(new URL(`${server.base}/api/mcp`), { requestInit: { headers: key ? bearer(key) : {} } })
   await client.connect(transport)
   const call = async (name, args = {}) => {
@@ -269,7 +269,7 @@ async function anonymousPhase() {
   const page = await raw("GET", "/")
   check(page.status === 200 && /<html/i.test(page.text), "dashboard renders", page.status)
 
-  const foreign = await raw("GET", "/api/v1", { headers: { host: "postsprig.example" } })
+  const foreign = await raw("GET", "/api/v1", { headers: { host: "daren.example" } })
   check(foreign.status === 403, "unconfigured demo refuses a non-loopback Host header", foreign.status)
 
   const same = await raw("GET", "/api/v1", {headers:{origin:server.base}})
@@ -353,19 +353,19 @@ async function anonymousPhase() {
 
   assertNoBlockedNetwork()
   await stopServer()
-  check(fs.existsSync(path.join(dataDir, "afilia.json")), "demo data written to the temporary data directory")
+  check(fs.existsSync(path.join(dataDir, "daren.json")), "demo data written to the temporary data directory")
   check(!fs.existsSync(path.join(dataDir, "live.json")), "no live store was created")
 }
 
 async function authenticatedPhase() {
-  await startServer("authenticated restart (same data directory)", { AFILIA_API_KEY: apiKey, POSTSPRIG_ADMIN_PASSWORD: adminPassword })
+  await startServer("authenticated restart (same data directory)", { DAREN_API_KEY: apiKey, DAREN_ADMIN_PASSWORD: adminPassword })
 
   const anonPage = await raw("GET", "/")
   check(anonPage.status === 401 && /^Basic/i.test(anonPage.headers["www-authenticate"] ?? ""), "dashboard requires Basic auth", anonPage.status)
   const wrongPage = await raw("GET", "/", { headers: basic(apiKey) })
   check(wrongPage.status === 401, "dashboard rejects the API key as password", wrongPage.status)
   const page = await raw("GET", "/", { headers: basic(adminPassword) })
-  check(page.status === 200, "dashboard accepts admin:POSTSPRIG_ADMIN_PASSWORD", page.status)
+  check(page.status === 200, "dashboard accepts admin:DAREN_ADMIN_PASSWORD", page.status)
   const bearerPage = await raw("GET", "/", { headers: bearer(apiKey) })
   check(bearerPage.status === 401, "dashboard rejects the API bearer key", bearerPage.status)
 
@@ -376,7 +376,7 @@ async function authenticatedPhase() {
   const basicApi = await raw("GET", "/api/v1/overview", { headers: basic(adminPassword) })
   check(basicApi.status === 401, "REST rejects dashboard Basic auth", basicApi.status)
   const ok = await raw("GET", "/api/v1/campaigns", { headers: bearer(apiKey) })
-  check(ok.status === 200, "REST accepts AFILIA_API_KEY", ok.status)
+  check(ok.status === 200, "REST accepts DAREN_API_KEY", ok.status)
   check([restCampaign, mcpCampaign].every((n) => ok.json.data.some((c) => c.name === n)), "campaigns persisted across restart")
   const approvals = await raw("GET", "/api/v1/approvals", { headers: bearer(apiKey) })
   check(approvals.status === 200 && approvals.json.data.length > 0, "queued CLI messages persisted across restart", approvals.text)
@@ -412,7 +412,7 @@ async function authenticatedPhase() {
 
 async function misconfiguredPhase() {
   const same = secret()
-  await startServer("misconfigured: identical secrets", { AFILIA_API_KEY: same, POSTSPRIG_ADMIN_PASSWORD: same })
+  await startServer("misconfigured: identical secrets", { DAREN_API_KEY: same, DAREN_ADMIN_PASSWORD: same })
   const api = await raw("GET", "/api/v1/overview", { headers: bearer(same) })
   check(api.status === 503, "REST refuses to run with identical secrets", api.status)
   const page = await raw("GET", "/", { headers: basic(same) })
@@ -420,7 +420,7 @@ async function misconfiguredPhase() {
   assertNoBlockedNetwork()
   await stopServer()
 
-  await startServer("misconfigured: API key without dashboard password", { AFILIA_API_KEY: apiKey })
+  await startServer("misconfigured: API key without dashboard password", { DAREN_API_KEY: apiKey })
   const half = await raw("GET", "/api/v1/overview", { headers: bearer(apiKey) })
   check(half.status === 503, "REST refuses to run without a dashboard password", half.status)
   assertNoBlockedNetwork()

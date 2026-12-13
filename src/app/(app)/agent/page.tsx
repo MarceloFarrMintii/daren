@@ -36,10 +36,10 @@ export default async function AgentPage({ searchParams }: PageProps<"/agent">) {
   const host = h.get("host") ?? ""
   // Examples only target loopback. Never copy a forwarded host into a shell command.
   const origin = "http://" + (/^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/i.test(host) ? host : "127.0.0.1:3000")
-  const keyed = !!process.env.AFILIA_API_KEY
+  const keyed = !!process.env.DAREN_API_KEY
   const demo = svc.provider().mode === "demo"
   const approval = svc.getGuardrails().requireApproval
-  const auth = keyed ? ' -H "Authorization: Bearer $AFILIA_API_KEY"' : ""
+  const auth = keyed ? ' -H "Authorization: Bearer $DAREN_API_KEY"' : ""
   const tools = listToolInfo()
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -52,12 +52,12 @@ export default async function AgentPage({ searchParams }: PageProps<"/agent">) {
           <div className="flex items-center gap-2 text-xs font-medium text-[#c0f887]"><BotIcon size={18}/>MCP · Streamable HTTP</div>
           <h2 className="text-2xl font-semibold tracking-tight">{t(tools.length+" tools for your shop","店铺可用的 "+tools.length+" 个工具")}</h2>
           <p className="text-sm leading-relaxed text-white/90">{approval ? t("Agent invitations wait in Approvals. Ask your agent to confirm with you before replying to a creator or deciding a sample request. Those actions apply immediately.","智能体发起的邀约会进入待审列表。回复达人和审核样品会立即生效，请要求智能体先征得你的确认。") : t("Approval is off. Invitations, inbox replies and sample decisions can take effect immediately.","邀约审核已关闭。发出邀约、消息回复和样品审核均可立即生效。")}</p>
-          <p className="text-xs leading-relaxed text-white/80">{keyed ? t("Clients need a bearer token. Set AFILIA_API_KEY in the client environment.","客户端需使用 Bearer 令牌，请在客户端环境中设置 AFILIA_API_KEY。") : t("Local access without a key. To require sign-in, set both POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY to distinct values, then restart.","目前仅限本机免密使用。启用认证时，请为 POSTSPRIG_ADMIN_PASSWORD 和 AFILIA_API_KEY 设置不同的值并重启。")}</p>
+          <p className="text-xs leading-relaxed text-white/80">{keyed ? t("Clients need a bearer token. Set DAREN_API_KEY in the client environment.","客户端需使用 Bearer 令牌，请在客户端环境中设置 DAREN_API_KEY。") : t("Local access without a key. To require sign-in, set both DAREN_ADMIN_PASSWORD and DAREN_API_KEY to distinct values, then restart.","目前仅限本机免密使用。启用认证时，请为 DAREN_ADMIN_PASSWORD 和 DAREN_API_KEY 设置不同的值并重启。")}</p>
         </div>
         <div className="min-w-0 space-y-3">
           <CopyBlock label={t("MCP endpoint","MCP 端点")} code={origin + "/api/mcp"}/>
-          {demo && approval ? <CopyBlock label={t("Try the approval queue · Terminal","体验邀约审核 · 终端")} code={"AFILIA_URL="+origin+" npm run demo:agent"}/> :
-          <CopyBlock label={t("Read shop status · Terminal","查看店铺状态 · 终端")} code={"AFILIA_URL="+origin+" npm run cli -- status"}/>}
+          {demo && approval ? <CopyBlock label={t("Try the approval queue · Terminal","体验邀约审核 · 终端")} code={"DAREN_URL="+origin+" npm run demo:agent"}/> :
+          <CopyBlock label={t("Read shop status · Terminal","查看店铺状态 · 终端")} code={"DAREN_URL="+origin+" npm run cli -- status"}/>}
         </div>
       </section>
       <div className="grid gap-5 lg:grid-cols-2">
@@ -70,7 +70,7 @@ export default async function AgentPage({ searchParams }: PageProps<"/agent">) {
         <section className="panel min-w-0 space-y-3 p-5">
           <h2 className="font-semibold">{t("Command line","命令行")}</h2>
           <p className="text-sm text-muted-foreground">{t("Run from the project folder in a second terminal.","在项目目录中另开终端运行。")}</p>
-          <CopyBlock label="CLI" code={["export AFILIA_URL="+origin,'npm run cli -- creators --category "Beauty & Personal Care" --min-gmv 5000',...(demo ? ["npm run cli -- plan cmp_vitc --limit 3"] : []),"npm run cli -- inbox --unread"].join("\n")}/>
+          <CopyBlock label="CLI" code={["export DAREN_URL="+origin,'npm run cli -- creators --category "Beauty & Personal Care" --min-gmv 5000',...(demo ? ["npm run cli -- plan cmp_vitc --limit 3"] : []),"npm run cli -- inbox --unread"].join("\n")}/>
           <p className="text-xs leading-5 text-muted-foreground">{t("MCP clients can also call the weekly_affiliate_routine prompt. Review the suggested steps before running them.","支持提示词的 MCP 客户端还可以调用 weekly_affiliate_routine。执行前请核对建议的操作。")}</p>
         </section>
       </div>

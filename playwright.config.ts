@@ -1,10 +1,10 @@
 import { defineConfig, chromium } from "@playwright/test"
 import { existsSync } from "node:fs"
 
-const port = Number(process.env.POSTSPRIG_TEST_PORT || 3297)
-if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid POSTSPRIG_TEST_PORT")
+const port = Number(process.env.DAREN_TEST_PORT || 3297)
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid DAREN_TEST_PORT")
 const baseURL = "http://127.0.0.1:" + port
-const browserName = process.env.POSTSPRIG_BROWSER === "webkit" ? "webkit" : "chromium"
+const browserName = process.env.DAREN_BROWSER === "webkit" ? "webkit" : "chromium"
 const systemChrome = browserName === "chromium" && !existsSync(chromium.executablePath()) && existsSync("/Applications/Google Chrome.app")
 
 export default defineConfig({

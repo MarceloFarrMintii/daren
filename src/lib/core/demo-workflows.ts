@@ -4,7 +4,7 @@ import { sampleMetrics } from "./sample-metrics"
 import { getGuardrails, planOutreach, provider, sendOutreach, replyTo } from "./service"
 
 function assertDemo() {
-  if (process.env.AFILIA_MODE === "live" || provider().mode !== "demo" || load().connection) {
+  if (process.env.DAREN_MODE === "live" || provider().mode !== "demo" || load().connection) {
     throw new Error("This walkthrough is only available in the simulated shop.")
   }
 }

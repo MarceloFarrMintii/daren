@@ -5,12 +5,12 @@ Source: `src/lib/api/router.ts` (routes), `src/lib/api/schemas.ts` (validation),
 ## Conventions
 
 - **Base URL:** `http://127.0.0.1:3000/api/v1`. Request the index as `/api/v1` without a trailing slash.
-- **Auth:** none on the open local demo; `Authorization: Bearer <AFILIA_API_KEY>` when the key is set. See [Access](README.md#access-and-local-operator-roles).
+- **Auth:** none on the open local demo; `Authorization: Bearer <DAREN_API_KEY>` when the key is set. See [Access](README.md#access-and-local-operator-roles).
 - **Bodies:** JSON. Unknown body fields are ignored. String fields marked *trimmed* lose surrounding whitespace before length checks.
 - **Success:** status `200` with `{"data": …}`. The only exception is `GET /api/v1`, which returns the index object unwrapped.
 - **Timestamps:** Unix epoch milliseconds (integers).
 - **Money:** USD numbers. `engagementRate` is a fraction (0–1). `commissionRate` is a percent.
-- **Audit source:** optional header `X-Afilia-Source: cli | mcp`. Anything else is recorded as `api`.
+- **Audit source:** optional header `X-Daren-Source: cli | mcp`. Anything else is recorded as `api`.
 
 ### Errors
 
@@ -56,7 +56,7 @@ Not available over REST: approving or rejecting queued outreach, changing guardr
 
 ### GET /api/v1
 
-Returns `{ name: "PostSprig API", version: "v1", mode: "demo" | "live", endpoints: [{ method, path, summary }] }`.
+Returns `{ name: "Daren API", version: "v1", mode: "demo" | "live", endpoints: [{ method, path, summary }] }`.
 
 ### GET /api/v1/overview
 
@@ -299,4 +299,4 @@ Full schemas are in [openapi.json](openapi.json) under `components.schemas`.
 
 ## Importing the OpenAPI file
 
-`openapi.json` is OpenAPI 3.1.0 with server `http://127.0.0.1:3000`. Import it as a file in Postman, Insomnia or Bruno. Security is optional (`{}` or `bearerAuth`), matching the open demo and the keyed setup. Each operation carries `x-postsprig-effect` (`read`, `audit-only`, `write-local`, `write-external`).
+`openapi.json` is OpenAPI 3.1.0 with server `http://127.0.0.1:3000`. Import it as a file in Postman, Insomnia or Bruno. Security is optional (`{}` or `bearerAuth`), matching the open demo and the keyed setup. Each operation carries `x-daren-effect` (`read`, `audit-only`, `write-local`, `write-external`).

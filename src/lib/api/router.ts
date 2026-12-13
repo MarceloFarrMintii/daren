@@ -74,7 +74,7 @@ export async function handle(req: Request, path: string[]) {
     if (req.method !== "GET") return Response.json({error:"Method not allowed"}, {status:405})
     try {
       return Response.json({
-      name: "PostSprig API",
+      name: "Daren API",
       version: "v1",
       mode: svc.provider().mode,
       endpoints: routes.map((r) => ({ method: r.method, path: `/api/v1/${r.pattern}`, summary: r.summary })),

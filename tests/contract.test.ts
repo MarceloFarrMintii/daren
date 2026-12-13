@@ -40,12 +40,12 @@ let client: Client
 beforeAll(async () => {
   freshDataDir()
   routes = (await import("@/lib/api/router")).routes
-  COMMANDS = (await import(path.join(ROOT, "bin/afilia.mjs"))).COMMANDS
+  COMMANDS = (await import(path.join(ROOT, "bin/daren.mjs"))).COMMANDS
   const { createMcpHandler } = await import("mcp-handler")
   const { registerTools, INSTRUCTIONS } = await import("@/lib/mcp/server")
-  const handler = createMcpHandler(registerTools, { serverInfo: { name: "afilia", version: "contract" }, instructions: INSTRUCTIONS })
+  const handler = createMcpHandler(registerTools, { serverInfo: { name: "daren", version: "contract" }, instructions: INSTRUCTIONS })
   client = new Client({ name: "contract-test", version: "1.0.0" })
-  await client.connect(new StreamableHTTPClientTransport(new URL("http://afilia.test/api/mcp"), { fetch: (url: string | URL, init?: RequestInit) => handler(new Request(url, init)) }))
+  await client.connect(new StreamableHTTPClientTransport(new URL("http://daren.test/api/mcp"), { fetch: (url: string | URL, init?: RequestInit) => handler(new Request(url, init)) }))
   tools = (await client.listTools()).tools as typeof tools
 })
 
@@ -58,7 +58,7 @@ const openapiOps = () =>
     .sort()
 const effectOf = (op: string) => {
   const [method, p] = op.split(" ")
-  return openapi.paths[p]?.[method.toLowerCase()]?.["x-postsprig-effect"] as string | undefined
+  return openapi.paths[p]?.[method.toLowerCase()]?.["x-daren-effect"] as string | undefined
 }
 
 describe("REST contract", () => {

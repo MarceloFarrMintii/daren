@@ -1,9 +1,9 @@
 // Scripted MCP demo. No generative model, real shop or TikTok credentials needed.
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 
-const base = (process.env.AFILIA_URL || "http://127.0.0.1:3000").replace(/\/$/, "")
-const headers = process.env.AFILIA_API_KEY ? { authorization: "Bearer " + process.env.AFILIA_API_KEY } : {}
-const client = new Client({ name: "afilia-agent-demo", version: "1.0.0" })
+const base = (process.env.DAREN_URL || "http://127.0.0.1:3000").replace(/\/$/, "")
+const headers = process.env.DAREN_API_KEY ? { authorization: "Bearer " + process.env.DAREN_API_KEY } : {}
+const client = new Client({ name: "daren-agent-demo", version: "1.0.0" })
 
 async function call(name, args = {}) {
   const result = await client.callTool({ name, arguments: args })

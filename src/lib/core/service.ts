@@ -27,9 +27,9 @@ let demo: DemoShop | null = null
 export function provider(): ShopProvider {
   const s = load()
   const env = process.env
-  if (env.AFILIA_MODE === "live") {
+  if (env.DAREN_MODE === "live") {
     const c = s.connection
-    if (!env.POSTSPRIG_ADMIN_PASSWORD || !env.AFILIA_API_KEY || env.POSTSPRIG_ADMIN_PASSWORD === env.AFILIA_API_KEY) {
+    if (!env.DAREN_ADMIN_PASSWORD || !env.DAREN_API_KEY || env.DAREN_ADMIN_PASSWORD === env.DAREN_API_KEY) {
       throw new Error("Stored shop requires separate dashboard and API credentials")
     }
     const appKey = c?.appKey ?? env.TIKTOK_APP_KEY

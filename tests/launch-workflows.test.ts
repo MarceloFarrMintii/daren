@@ -11,7 +11,7 @@ import { csv } from "@/lib/csv"
 
 const DAY = 86_400_000
 const ENV_KEYS = [
-  "AFILIA_DATA_DIR", "AFILIA_MODE", "AFILIA_API_KEY", "POSTSPRIG_ADMIN_PASSWORD", "VERCEL",
+  "DAREN_DATA_DIR", "DAREN_MODE", "DAREN_API_KEY", "DAREN_ADMIN_PASSWORD", "VERCEL",
   "TIKTOK_APP_KEY", "TIKTOK_APP_SECRET", "TIKTOK_ACCESS_TOKEN", "TIKTOK_SHOP_CIPHER", "TIKTOK_SHOP_NAME",
 ] as const
 
@@ -22,9 +22,9 @@ let fetchSpy: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
   savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]))
   for (const k of ENV_KEYS) delete process.env[k]
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "afilia-launch-wf-"))
-  process.env.AFILIA_DATA_DIR = dir
-  process.env.AFILIA_MODE = "demo"
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "daren-launch-wf-"))
+  process.env.DAREN_DATA_DIR = dir
+  process.env.DAREN_MODE = "demo"
   fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
     throw new Error("Network access is not allowed in tests")
   })
@@ -41,7 +41,7 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-const dataFile = () => path.join(dir, "afilia.json")
+const dataFile = () => path.join(dir, "daren.json")
 const pending = () => load().outreach.filter((o) => o.status === "pending_approval")
 const quotaUsed = async () => (await svc.provider().getQuota()).used
 
@@ -108,9 +108,9 @@ describe("queueExample", () => {
 
   it("is refused in live mode and for a connected shop", async () => {
     load()
-    process.env.AFILIA_MODE = "live"
+    process.env.DAREN_MODE = "live"
     await expect(queueExample()).rejects.toThrow(/only available in the simulated shop/)
-    process.env.AFILIA_MODE = "demo"
+    process.env.DAREN_MODE = "demo"
     mutate((s) => {
       s.connection = {
         appKey: "k", appSecret: "s", accessToken: "t", refreshToken: "r", accessTokenExpiresAt: 0,
@@ -212,10 +212,10 @@ describe("markMilestone", () => {
   it("is refused outside the simulated shop without touching either file", () => {
     const id = pick(kinds.approved)
     const demoBefore = fs.readFileSync(dataFile(), "utf8")
-    process.env.AFILIA_MODE = "live"
+    process.env.DAREN_MODE = "live"
     expect(() => markMilestone(id, "ship")).toThrow(/only available in the simulated shop/)
     expect(fs.existsSync(path.join(dir, "live.json"))).toBe(false)
-    process.env.AFILIA_MODE = "demo"
+    process.env.DAREN_MODE = "demo"
     expect(fs.readFileSync(dataFile(), "utf8")).toBe(demoBefore)
     expect(sample(id).status).toBe("APPROVED")
   })

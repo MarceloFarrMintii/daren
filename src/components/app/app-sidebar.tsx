@@ -32,7 +32,7 @@ export function AppSidebar({ counts, shopName, mode }: { counts: Counts; shopNam
   return (
     <Sidebar variant="inset" collapsible="icon">
       <SidebarHeader className="px-4 pt-5 pb-4 group-data-[collapsible=icon]:px-1.5">
-        <Link href="/" aria-label="PostSprig" onClick={close}><Logo /></Link>
+        <Link href="/" aria-label="Daren" onClick={close}><Logo /></Link>
       </SidebarHeader>
       <SidebarContent>
         {sections.map(section => (

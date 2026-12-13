@@ -48,7 +48,7 @@ test("mobile Chinese navigation, approval and switch back keep the same queue",a
 test("the optional GitHub link appears only after a completed demo in Chinese on mobile",async ({app:p})=>{
   await p.setViewportSize({width:320,height:690})
   await p.goto("/approvals")
-  const star=p.locator('a[href="https://github.com/MarceloFarrMintii/postsprig"]')
+  const star=p.locator('a[href="https://github.com/MarceloFarrMintii/daren"]')
   await expect(star).toHaveCount(0)
   await p.getByRole("button",{name:/Switch to Simplified Chinese/}).click()
   await button(p,"体验邀约审核").click()
@@ -58,6 +58,7 @@ test("the optional GitHub link appears only after a completed demo in Chinese on
   await button(p,"全部拒绝").click()
   await expect(star).toHaveAccessibleName("在 GitHub 上点 Star")
   await expect(star).toBeVisible()
+  await expect(p).toHaveTitle(/Daren/)
   await checkPage(p,"completed approval demo")
 })
 

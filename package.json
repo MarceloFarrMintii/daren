@@ -1,5 +1,5 @@
 {
-  "name": "afilia",
+  "name": "daren",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "cli": "node bin/afilia.mjs",
+    "cli": "node bin/daren.mjs",
     "demo:agent": "node scripts/agent-demo.mjs",
     "test:http": "node tests/integration-http.mjs",
     "test:e2e": "playwright test",
@@ -49,14 +49,14 @@
   },
   "description": "Open-source simulator for TikTok Shop affiliate workflows with a bilingual dashboard, REST, MCP and CLI.",
   "license": "AGPL-3.0-only",
-  "homepage": "https://github.com/MarceloFarrMintii/postsprig",
+  "homepage": "https://github.com/MarceloFarrMintii/daren",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MarceloFarrMintii/postsprig.git"
+    "url": "git+https://github.com/MarceloFarrMintii/daren.git"
   },
-  "bugs": "https://github.com/MarceloFarrMintii/postsprig/issues",
+  "bugs": "https://github.com/MarceloFarrMintii/daren/issues",
   "bin": {
-    "afilia": "bin/afilia.mjs"
+    "daren": "bin/daren.mjs"
   },
   "engines": {
     "node": ">=22.22.0"

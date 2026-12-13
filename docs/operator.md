@@ -1,10 +1,10 @@
-# PostSprig operator guide
+# Daren operator guide
 
 Use the dashboard to explore creator invitations, sample requests and follow-ups in a simulated shop.
 
 [简体中文](operator.zh-CN.md) · [Project README](../README.md) · [中文 README](../README.zh-CN.md) · [Integrations (REST, MCP, CLI)](integrations/README.md)
 
-> **Simulated shop.** This guide covers the local demo. "Lumen Skin Co. (demo)", its 180 creators, products, messages, samples and sales are generated. Nothing you do here contacts a real creator or ships a product. PostSprig is independent and is not affiliated with or endorsed by TikTok. The live integration has not been verified against a real TikTok Shop API.
+> **Simulated shop.** This guide covers the local demo. "Lumen Skin Co. (demo)", its 180 creators, products, messages, samples and sales are generated. Nothing you do here contacts a real creator or ships a product. Daren is independent and is not affiliated with or endorsed by TikTok. The live integration has not been verified against a real TikTok Shop API.
 
 ## Contents
 
@@ -133,7 +133,7 @@ Tabs follow each sample from request to first post:
 
 Milestone buttons record simulated events only; nothing ships and no video is published. They are only available in the demo.
 
-**Manual follow-up.** PostSprig never follows up on its own. A sample appears in **Follow up** (and in the **Ready for follow-up** card) once it has been delivered for 7 days with no post and no earlier follow-up. **Draft follow-up** opens a pre-filled message. If the creator already has a conversation, it is sent as a reply there. If not, it starts a new conversation and uses one invitation from the weekly quota. Guardrails, including blocked phrases and do-not-contact, apply; an error is shown inside the dialog. After sending, the sample leaves **Follow up** and shows **Followed up**. Each sample can be followed up once.
+**Manual follow-up.** Daren never follows up on its own. A sample appears in **Follow up** (and in the **Ready for follow-up** card) once it has been delivered for 7 days with no post and no earlier follow-up. **Draft follow-up** opens a pre-filled message. If the creator already has a conversation, it is sent as a reply there. If not, it starts a new conversation and uses one invitation from the weekly quota. Guardrails, including blocked phrases and do-not-contact, apply; an error is shown inside the dialog. After sending, the sample leaves **Follow up** and shows **Followed up**. Each sample can be followed up once.
 
 ## Rates and CSV exports
 
@@ -157,9 +157,9 @@ Every sample is exported, whichever tab is open. Cells that start with `=`, `+`,
 
 **Clock.** Daily sales buckets, CSV timestamps and the weekly quota use UTC. The demo quota (300 new conversations) resets every Monday at 00:00 UTC. "Invites per 24 hours", the cooldown and the 7- and 21-day sample windows are rolling windows from the current time. Relative times such as "5m ago" are computed from the server clock.
 
-**Storage.** Everything lives in one JSON file written by a single server process: `.data/afilia.json`, or `$AFILIA_DATA_DIR/afilia.json` when that variable is set. On Vercel it is `/tmp/afilia`, which is wiped between instances. The file is written atomically and created with owner-only permissions. Never share it or commit it to Git.
+**Storage.** Everything lives in one JSON file written by a single server process: `.data/daren.json`, or `$DAREN_DATA_DIR/daren.json` when that variable is set. On Vercel it is `/tmp/daren`, which is wiped between instances. The file is written atomically and created with owner-only permissions. Never share it or commit it to Git.
 
-**Backup.** Stop the server, copy `afilia.json` somewhere safe, then start it again. To restore, stop the server and put the copy back.
+**Backup.** Stop the server, copy `daren.json` somewhere safe, then start it again. To restore, stop the server and put the copy back.
 
 **Reset.** **Shop settings → Reset demo data → Reset shop** permanently removes your local campaigns, messages, decisions and settings (guardrails included) and restores the original example data. You can also stop the server and delete the file; it is re-seeded on the next request. Reset is disabled if the file holds an older shop connection.
 
@@ -168,7 +168,7 @@ Every sample is exported, whichever tab is open. Cells that start with `=`, `+`,
 | What you see | Why | What to do |
 | --- | --- | --- |
 | `403` "This demo requires localhost or configured authentication." | Opened through a LAN IP or another hostname | Use `http://127.0.0.1:3000`, or set both secrets ([Access](../README.md#access)) |
-| `503` "Configure separate POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY values." | Only one secret set, or both equal | Set both to different values, or neither |
+| `503` "Configure separate DAREN_ADMIN_PASSWORD and DAREN_API_KEY values." | Only one secret set, or both equal | Set both to different values, or neither |
 | **Try approval demo** is missing | Drafts are already waiting, or approval is off | Handle the queue, or turn **Review agent invitations** back on |
 | "Enable human approval in Agent & API first." | Approval is off | Turn it on and save |
 | "No eligible creators. Check the shop limits or reset the demo in Shop settings." | Quota, daily cap or cooldown leave nobody to invite | Raise the limits or reset the demo |
@@ -177,7 +177,7 @@ Every sample is exported, whichever tab is open. Cells that start with `=`, `+`,
 | "Do not contact is on for this creator." | Creator is on the list | **Allow contact** on the profile, if appropriate |
 | "This sample is not due for follow-up." | Already followed up, posted, or under 7 days | Refresh the Samples page |
 | "This step is no longer available. Refresh the sample list." | The sample moved on in another tab | Refresh |
-| "Could not load this workspace" / "Invalid shop data…" | `afilia.json` is unreadable or invalid; the original was kept | Restore a backup, or reset |
+| "Could not load this workspace" / "Invalid shop data…" | `daren.json` is unreadable or invalid; the original was kept | Restore a backup, or reset |
 | "Could not save shop data…" | Data folder not writable or disk full | Check permissions and space |
 | "Page not found" after a reset | The item was removed by the reset | Go back to Overview |
 
@@ -187,6 +187,6 @@ Every sample is exported, whichever tab is open. Cells that start with `=`, `+`,
 - The audit log keeps the latest 300 entries; **Agent & API** shows the last 30. Source labels (You, Agent, API, CLI, System) say which tool acted, not who.
 - Sample milestones, follow-ups and **Try approval demo** only work in the simulated shop.
 - Message, reply and template: up to 2,000 characters. Up to 100 creators per draft or send, and up to 100 items for **Approve all**.
-- The experimental live adapter (`AFILIA_MODE=live`) is unverified and out of scope for this guide. Do not use production credentials or real shop data with it.
+- The experimental live adapter (`DAREN_MODE=live`) is unverified and out of scope for this guide. Do not use production credentials or real shop data with it.
 
 For agents, scripts and the API, continue with the [integrations reference](integrations/README.md).

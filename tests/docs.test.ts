@@ -9,7 +9,7 @@ const pages = [
   "README.zh-CN.md",
   "CONTRIBUTING.md",
   "SECURITY.md",
-  "skills/afilia/SKILL.md",
+  "skills/daren/SKILL.md",
   ...readdirSync("docs", { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".md"))
     .map((file) => "docs/" + file),
@@ -53,9 +53,9 @@ it("keeps local docs, anchors and image references inside the source package", (
 it.each(["en", "zh-CN"])("ships a working %s quick start and a compact animated walkthrough", (lang) => {
   const contents = read(lang === "en" ? "README.md" : "README.zh-CN.md")
   const { homepage, repository } = JSON.parse(read("package.json"))
-  expect(homepage).toBe("https://github.com/MarceloFarrMintii/postsprig")
+  expect(homepage).toBe("https://github.com/MarceloFarrMintii/daren")
   expect(repository.url).toBe("git+" + homepage + ".git")
-  expect(contents).toContain(`git clone ${homepage}.git\ncd postsprig\nnpm ci\nnpm run dev`)
+  expect(contents).toContain(`git clone ${homepage}.git\ncd daren\nnpm ci\nnpm run dev`)
   expect(contents).toContain("★ Star")
   expect(contents).not.toMatch(/\.zip\b/i)
   expect(contents).toContain("http://127.0.0.1:3000")

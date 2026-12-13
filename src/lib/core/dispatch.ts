@@ -8,8 +8,8 @@ type Dispatch = {
   tail: Promise<void>
 }
 
-const host = globalThis as typeof globalThis & { __postsprigDispatch?: Dispatch }
-const dispatch = (host.__postsprigDispatch ??= { active: new Set<string>(), tail: Promise.resolve() })
+const host = globalThis as typeof globalThis & { __darenDispatch?: Dispatch }
+const dispatch = (host.__darenDispatch ??= { active: new Set<string>(), tail: Promise.resolve() })
 
 export const inFlight = dispatch.active
 

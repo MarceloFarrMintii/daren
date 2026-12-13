@@ -8,7 +8,7 @@ import { freshDataDir } from "./setup"
  * The CLI runs in-process against the REST router on a fresh simulated demo shop:
  * no server, no network, no TikTok. Two tests also spawn the real binary.
  */
-const BIN = path.resolve(import.meta.dirname, "../bin/afilia.mjs")
+const BIN = path.resolve(import.meta.dirname, "../bin/daren.mjs")
 const URL_BASE = "http://cli.test"
 
 type Main = (argv: string[], io: { env: Record<string, string | undefined>; fetch: typeof fetch; out: (s: string) => void; err: (s: string) => void }) => Promise<number>
@@ -31,7 +31,7 @@ const routerFetch = (async (input: string | URL | Request, init?: RequestInit) =
 async function cli(argv: string[], fetchImpl: typeof fetch = routerFetch) {
   const out: string[] = []
   const err: string[] = []
-  const code = await main(argv, { env: { AFILIA_URL: URL_BASE }, fetch: fetchImpl, out: (s) => out.push(s), err: (s) => err.push(s) })
+  const code = await main(argv, { env: { DAREN_URL: URL_BASE }, fetch: fetchImpl, out: (s) => out.push(s), err: (s) => err.push(s) })
   return { code, stdout: out.join("\n"), stderr: err.join("\n") }
 }
 
@@ -49,7 +49,7 @@ describe("CLI help", () => {
     for (const argv of [["help", "reject"], ["reject", "--help"], ["reject", "-h"], ["help", "decline"]]) {
       const r = await cli(argv)
       expect(r.code).toBe(0)
-      expect(r.stdout).toMatch(/^Usage: afilia reject <sampleId…>/)
+      expect(r.stdout).toMatch(/^Usage: daren reject <sampleId…>/)
       expect(r.stdout).toMatch(/Alias: decline/)
     }
   })
@@ -162,12 +162,12 @@ describe("CLI error handling", () => {
     expect(r.stderr).toMatch(/Use http:\/\/127\.0\.0\.1:3000/)
   })
 
-  it("hints at AFILIA_API_KEY on 401", async () => {
+  it("hints at DAREN_API_KEY on 401", async () => {
     const r = await cli(["status"], (async () => Response.json({ error: "Missing or invalid API key" }, { status: 401 })) as typeof fetch)
-    expect(r.stderr).toMatch(/Missing or invalid API key \(HTTP 401\)\n  Set AFILIA_API_KEY/)
+    expect(r.stderr).toMatch(/Missing or invalid API key \(HTTP 401\)\n  Set DAREN_API_KEY/)
   })
 
-  it("says when the response is not the PostSprig API", async () => {
+  it("says when the response is not the Daren API", async () => {
     const r = await cli(["status"], (async () => new Response("<html>hello</html>", { status: 200 })) as typeof fetch)
     expect(r.code).toBe(1)
     expect(r.stderr).toMatch(/Unexpected response from http:\/\/cli\.test/)
@@ -176,11 +176,11 @@ describe("CLI error handling", () => {
 
 describe("CLI binary", () => {
   const run = promisify(execFile)
-  const env = { ...process.env, AFILIA_URL: "http://127.0.0.1:9", AFILIA_API_KEY: "" }
+  const env = { ...process.env, DAREN_URL: "http://127.0.0.1:9", DAREN_API_KEY: "" }
 
   it("prints help and exits 0", async () => {
     const { stdout } = await run(process.execPath, [BIN, "--help"], { env })
-    expect(stdout).toMatch(/^afilia — /)
+    expect(stdout).toMatch(/^daren — /)
   })
 
   it("exits 1 with a clear message when the server is unreachable", async () => {
@@ -189,6 +189,6 @@ describe("CLI binary", () => {
       (e: { code: number; stderr: string }) => e
     )
     expect(error?.code).toBe(1)
-    expect(error?.stderr).toMatch(/Cannot reach PostSprig at http:\/\/127\.0\.0\.1:9\. Check AFILIA_URL/)
+    expect(error?.stderr).toMatch(/Cannot reach Daren at http:\/\/127\.0\.0\.1:9\. Check DAREN_URL/)
   })
 })

@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/postsprig-on-dark.svg">
-    <img src="docs/media/postsprig-on-light.svg" width="268" alt="PostSprig">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/daren-on-dark.svg">
+    <img src="docs/media/daren-on-light.svg" width="200" alt="Daren">
   </picture>
 </h1>
 
@@ -14,24 +14,24 @@
 
 在本地筛选达人，人工审核智能体起草的邀约，再追踪寄出的样品有没有带来作品。模拟店铺中有 **180 位虚拟达人**。控制台、REST API、MCP 和命令行共用同一套发送规则和操作日志。
 
-> **仅供单人本地演示。** 达人、图片、商品、消息和销售数据均为模拟数据。无需 TikTok 账号或 AI 订阅。真实店铺接口尚未验证。PostSprig 是独立项目，与 TikTok 无隶属关系，未获 TikTok 背书。
+> **仅供单人本地演示。** 达人、图片、商品、消息和销售数据均为模拟数据。无需 TikTok 账号或 AI 订阅。真实店铺接口尚未验证。Daren 是独立项目，与 TikTok 无隶属关系，未获 TikTok 背书。
 
 [![中文控制台显示模拟店铺的成交额、邀约额度、消息和样品申请](docs/media/overview-zh-CN.webp)](docs/operator.zh-CN.md)
 
 ## 在本地运行
 
-准备好 Git、Node.js **22.22.0 或更高版本**和 npm，从 [GitHub](https://github.com/MarceloFarrMintii/postsprig) 克隆仓库并启动演示。已克隆仓库的话，进入项目目录后执行最后两条命令即可。
+准备好 Git、Node.js **22.22.0 或更高版本**和 npm，从 [GitHub](https://github.com/MarceloFarrMintii/daren) 克隆仓库并启动演示。已克隆仓库的话，进入项目目录后执行最后两条命令即可。
 
 ```sh
-git clone https://github.com/MarceloFarrMintii/postsprig.git
-cd postsprig
+git clone https://github.com/MarceloFarrMintii/daren.git
+cd daren
 npm ci
 npm run dev
 ```
 
 打开 [127.0.0.1:3000](http://127.0.0.1:3000)，点击右上角的 **中文**。默认演示无需配置 `.env`。示例消息和商品资料保留英文。
 
-如果 3000 端口已被占用，请改用 `npm run dev -- --port 3211`，打开 [127.0.0.1:3211](http://127.0.0.1:3211)，并将后续示例的端口改为 3211。在运行命令行和 MCP 演示的另一个终端中，macOS 或 Linux 用户执行 `export AFILIA_URL=http://127.0.0.1:3211`，PowerShell 用户执行 `$env:AFILIA_URL="http://127.0.0.1:3211"`。
+如果 3000 端口已被占用，请改用 `npm run dev -- --port 3211`，打开 [127.0.0.1:3211](http://127.0.0.1:3211)，并将后续示例的端口改为 3211。在运行命令行和 MCP 演示的另一个终端中，macOS 或 Linux 用户执行 `export DAREN_URL=http://127.0.0.1:3211`，PowerShell 用户执行 `$env:DAREN_URL="http://127.0.0.1:3211"`。
 
 1. 在 **概览** 中点击 **体验邀约审核**。系统会为维生素 C 精华活动生成最多三条邀约草稿。演示使用模板，无需调用大模型。
 2. 打开 **邀约审核**，读完文案，选一条 **通过并发送**，再 **拒绝** 另一条。只有通过审核的邀约会发往模拟店铺。
@@ -46,7 +46,7 @@ npm run dev
 [达人库](docs/media/creators-zh-CN.webp) · [邀约审核](docs/media/approvals-zh-CN.webp) · [消息](docs/media/inbox-zh-CN.webp) · [样品管理](docs/media/samples-zh-CN.webp)
 </details>
 
-**下次还想用这套流程？** 在 [GitHub 仓库](https://github.com/MarceloFarrMintii/postsprig) 顶部点一下 **★ Star**，就能把 PostSprig 加入收藏。
+**下次还想用这套流程？** 在 [GitHub 仓库](https://github.com/MarceloFarrMintii/daren) 顶部点一下 **★ Star**，就能把 Daren 加入收藏。
 
 ## 哪些操作需要审核？
 
@@ -78,7 +78,7 @@ curl -fsS http://127.0.0.1:3000/api/v1/overview
 
 | 入口 | 参考资料 |
 | --- | --- |
-| MCP · 15 个工具和 1 个提示词 | [中文集成指南](docs/integrations/README.zh-CN.md) · `http://127.0.0.1:3000/api/mcp` · [智能体操作说明](skills/afilia/SKILL.md) |
+| MCP · 15 个工具和 1 个提示词 | [中文集成指南](docs/integrations/README.zh-CN.md) · `http://127.0.0.1:3000/api/mcp` · [智能体操作说明](skills/daren/SKILL.md) |
 | REST · 含索引在内共 20 项操作 | [接口参考](docs/integrations/rest-api.md) · [OpenAPI 3.1](docs/integrations/openapi.json) · `GET /api/v1` |
 | 命令行 | [命令和参数](docs/integrations/cli.md) · `npm run cli -- help` |
 
@@ -90,14 +90,14 @@ curl -fsS http://127.0.0.1:3000/api/v1/overview
 
 | 入口 | 凭据 |
 | --- | --- |
-| 控制台 | HTTP Basic，用户名为 `admin`，密码取自 `POSTSPRIG_ADMIN_PASSWORD` |
-| REST 和 MCP | 使用 `AFILIA_API_KEY` 作为 Bearer 令牌 |
+| 控制台 | HTTP Basic，用户名为 `admin`，密码取自 `DAREN_ADMIN_PASSWORD` |
+| REST 和 MCP | 使用 `DAREN_API_KEY` 作为 Bearer 令牌 |
 
 参考[环境变量示例](.env.example)和[安全说明](SECURITY.md)。仅配置一个密钥或两个密钥相同时会返回 HTTP 503。操作日志中的来源标签只能表明调用方式，无法确认个人身份。
 
-请使用单个服务进程和持久化的本地存储。模拟数据默认保存在 `.data/afilia.json`，可用 `AFILIA_DATA_DIR` 更改目录。**店铺设置 → 重置模拟数据** 会清除本地更改，请按需事先备份。为保持兼容，命令行仍叫 `afilia`，环境变量和数据文件也保留原名。
+请使用单个服务进程和持久化的本地存储。模拟数据默认保存在 `.data/daren.json`，可用 `DAREN_DATA_DIR` 更改目录。**店铺设置 → 重置模拟数据** 会清除本地更改，请按需事先备份。
 
-[src/lib/tiktok](src/lib/tiktok/) 下的实验性适配器尚未通过真实店铺验证。请保留 `AFILIA_MODE=demo`，不要使用生产凭据或将此实例开放到公网。
+[src/lib/tiktok](src/lib/tiktok/) 下的实验性适配器尚未通过真实店铺验证。请保留 `DAREN_MODE=demo`，不要使用生产凭据或将此实例开放到公网。
 
 ## 开发与验证
 
@@ -106,6 +106,6 @@ npx playwright install chromium
 npm run verify
 ```
 
-验证流程包括 ESLint、类型检查、Vitest、生产构建、HTTP 集成测试和浏览器测试。测试使用独立的模拟数据目录。如需在 macOS 或 Linux 上复测 WebKit，构建后执行 `npx playwright install webkit`，再运行 `POSTSPRIG_BROWSER=webkit npm run test:e2e`。
+验证流程包括 ESLint、类型检查、Vitest、生产构建、HTTP 集成测试和浏览器测试。测试使用独立的模拟数据目录。如需在 macOS 或 Linux 上复测 WebKit，构建后执行 `npx playwright install webkit`，再运行 `DAREN_BROWSER=webkit npm run test:e2e`。
 
 [参与贡献](CONTRIBUTING.md) · [发送规则](src/lib/core/guardrails.ts) · [模拟数据](src/lib/demo/) · [开源许可](LICENSE)

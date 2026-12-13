@@ -16,7 +16,7 @@ export default async function SettingsPage() {
   const state = load()
   const blocked = await Promise.all(state.doNotContact.map(id => shop.getCreator(id)))
   const demo = shop.mode === "demo"
-  const auth = !!process.env.AFILIA_API_KEY
+  const auth = !!process.env.DAREN_API_KEY
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader title={t("Shop settings","店铺设置")} description={t("Check the shop, local storage and access rules for this workspace.","查看当前店铺、存储方式和访问规则。")} />
@@ -44,7 +44,7 @@ export default async function SettingsPage() {
           <section className="panel space-y-3 p-5">
             <h2 className="flex items-center gap-2 font-semibold"><LockKeyholeIcon size={17}/>{t("Workspace access","工作区访问权限")}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">{auth ? t("The dashboard uses a password. Scripts and MCP clients need a separate API key.","控制台使用密码，脚本和 MCP 客户端需要独立的 API 密钥。") : t("Local demo with no sign-in. Keep the server on 127.0.0.1. To require authentication, set both variables below to different values and restart.","本地演示无需登录。服务器仅应监听 127.0.0.1。如需认证，请将下方两个变量设为不同的值并重启服务。")}</p>
-            {!auth && <div className="rounded-xl bg-muted p-3 font-mono text-xs wrap-anywhere">POSTSPRIG_ADMIN_PASSWORD<br/>AFILIA_API_KEY</div>}
+            {!auth && <div className="rounded-xl bg-muted p-3 font-mono text-xs wrap-anywhere">DAREN_ADMIN_PASSWORD<br/>DAREN_API_KEY</div>}
           </section>
           <section className="panel space-y-3 p-5">
             <h2 className="flex items-center gap-2 font-semibold"><ShieldCheckIcon size={17}/>{t("Outreach rules","邀约规则")}</h2>
@@ -57,12 +57,12 @@ export default async function SettingsPage() {
           </section>
           {demo && <section className="panel space-y-3 p-5">
             <h2 className="flex items-center gap-2 font-semibold"><DatabaseIcon size={17}/>{t("Demo data","模拟数据")}</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">{t("One server process stores changes in afilia.json. Stop it before backing up the file. Never share this file or commit it to Git.","更改由单个服务进程写入 afilia.json。备份前请先停止服务。请勿分享此文件或提交至 Git。")}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t("One server process stores changes in daren.json. Stop it before backing up the file. Never share this file or commit it to Git.","更改由单个服务进程写入 daren.json。备份前请先停止服务。请勿分享此文件或提交至 Git。")}</p>
             {state.connection ? <p className="text-sm text-destructive">{t("An older shop connection is stored in this file. Reset is disabled.","文件中包含旧的授权记录，已停用重置功能。")}</p> : <ResetDemo/>}
           </section>}
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">{t("PostSprig is independent and is not affiliated with or endorsed by TikTok. The live integration has not been verified.","PostSprig 为独立项目，与 TikTok 无关联，也未获得其背书。真实店铺接口尚未验证。")}</p>
+      <p className="text-xs text-muted-foreground">{t("Daren is independent and is not affiliated with or endorsed by TikTok. The live integration has not been verified.","Daren 为独立项目，与 TikTok 无关联，也未获得其背书。真实店铺接口尚未验证。")}</p>
     </div>
   )
 }

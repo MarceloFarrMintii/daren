@@ -4,11 +4,11 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 // Never run browser tests against a developer's store or use credentials from .env.
-const dir = mkdtempSync(join(tmpdir(), "postsprig-browser-"))
+const dir = mkdtempSync(join(tmpdir(), "daren-browser-"))
 const env = {
   PATH:process.env.PATH, HOME:process.env.HOME, SYSTEMROOT:process.env.SYSTEMROOT,
   NODE_ENV:"production", NEXT_TELEMETRY_DISABLED:"1", VERCEL:"",
-  AFILIA_MODE:"demo", AFILIA_DATA_DIR:dir, AFILIA_API_KEY:"", POSTSPRIG_ADMIN_PASSWORD:"",
+  DAREN_MODE:"demo", DAREN_DATA_DIR:dir, DAREN_API_KEY:"", DAREN_ADMIN_PASSWORD:"",
   TIKTOK_APP_KEY:"", TIKTOK_APP_SECRET:"", TIKTOK_SERVICE_ID:"", TIKTOK_REGION:"",
   TIKTOK_ACCESS_TOKEN:"", TIKTOK_SHOP_CIPHER:"", TIKTOK_SHOP_NAME:"",
 }

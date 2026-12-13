@@ -37,7 +37,7 @@ const run = async (fn: () => Promise<unknown>) => {
   }
 }
 
-export const INSTRUCTIONS = `PostSprig manages a TikTok Shop's affiliate creators: find creators, invite them, answer them, and handle sample requests.
+export const INSTRUCTIONS = `Daren manages a TikTok Shop's affiliate creators: find creators, invite them, answer them, and handle sample requests.
 Typical loop: shop_overview → plan_outreach (review fit + drafts, rewrite messages to sound personal) → send_outreach → later list_inbox / read_conversation / reply_to_creator → list_sample_requests / review_sample_requests.
 Guardrails run on the server: weekly TikTok quota, max unanswered messages, cooldowns, blocked phrases, daily caps. Blocked items come back with reasons; do not retry them unchanged.
 If the shop requires approval, new agent invitations are queued for a human (status pending_approval). That is expected, not an error.
@@ -252,7 +252,7 @@ export function registerTools(server: McpServer) {
           role: "user" as const,
           content: {
             type: "text" as const,
-            text: `Run my TikTok Shop affiliate routine with the PostSprig tools${campaign ? ` for campaign "${campaign}"` : ""}:
+            text: `Run my TikTok Shop affiliate routine with the Daren tools${campaign ? ` for campaign "${campaign}"` : ""}:
 1. shop_overview. Tell me quota left, unread messages and pending samples.
 2. list_inbox, then read_conversation for each conversation where awaitingUs is true. Draft a reply for each and show me the exact text. Replies are sent immediately and cannot be unsent, so call reply_to_creator only for replies I explicitly approve, with the text I approved. Keep every conversation on TikTok.
 3. list_sample_requests with status PENDING. Recommend approve or decline for each, with reasons. Decisions take effect immediately, so call review_sample_requests only for the ids and decision I explicitly approve.

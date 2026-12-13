@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        PostSprig is a single-operator prototype that runs as one process with a local JSON store. Proposals that fit that scope are easiest to accept. Do not include secrets, shop data or personal data.
+        Daren is a single-operator prototype that runs as one process with a local JSON store. Proposals that fit that scope are easiest to accept. Do not include secrets, shop data or personal data.
   - type: textarea
     id: problem
     attributes:

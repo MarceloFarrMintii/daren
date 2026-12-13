@@ -1,6 +1,6 @@
-# Contributing to PostSprig
+# Contributing to Daren
 
-Thanks for helping. PostSprig is a single-operator prototype: one Next.js process, a local JSON store and a simulated demo shop. Changes that keep that scope simple are the easiest to review.
+Thanks for helping. Daren is a single-operator prototype: one Next.js process, a local JSON store and a simulated demo shop. Changes that keep that scope simple are the easiest to review.
 
 ## Setup
 
@@ -36,8 +36,7 @@ npm run test:e2e
 - Tests use the demo shop only. Nothing in tests or CI may call TikTok or any other external service.
 - Every sender (dashboard, REST, CLI, MCP) goes through the same service and guardrails. Do not add a path that skips them.
 - Approval decisions and guardrail edits stay dashboard-only.
-- The dashboard uses `POSTSPRIG_ADMIN_PASSWORD` (Basic auth as `admin`). REST and MCP use `AFILIA_API_KEY` (bearer). Keep them separate.
-- The CLI, environment variables and storage paths keep their `afilia` names for compatibility.
+- The dashboard uses `DAREN_ADMIN_PASSWORD` (Basic auth as `admin`). REST and MCP use `DAREN_API_KEY` (bearer). Keep them separate.
 - Keep pull requests focused, and update both `README.md` and `README.zh-CN.md` when behavior changes.
 
 ## Sensitive data
@@ -46,4 +45,4 @@ Never commit or post secrets, `.env` files, `.data/` contents, real shop data or
 
 ## License
 
-PostSprig is licensed under AGPL-3.0-only. By contributing, you agree that your contribution is licensed under the same terms.
+Daren is licensed under AGPL-3.0-only. By contributing, you agree that your contribution is licensed under the same terms.

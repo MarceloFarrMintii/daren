@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/postsprig-on-dark.svg">
-    <img src="docs/media/postsprig-on-light.svg" width="268" alt="PostSprig">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/daren-on-dark.svg">
+    <img src="docs/media/daren-on-light.svg" width="200" alt="Daren">
   </picture>
 </h1>
 
@@ -20,18 +20,18 @@ Plan creator invitations, review the exact words an agent proposes, and track wh
 
 ## Run it locally
 
-Use Git, Node.js **22.22.0 or later** and npm. Clone [PostSprig on GitHub](https://github.com/MarceloFarrMintii/postsprig) and start the demo. If you already cloned it, run the last two commands from the project folder.
+Use Git, Node.js **22.22.0 or later** and npm. Clone [Daren on GitHub](https://github.com/MarceloFarrMintii/daren) and start the demo. If you already cloned it, run the last two commands from the project folder.
 
 ```sh
-git clone https://github.com/MarceloFarrMintii/postsprig.git
-cd postsprig
+git clone https://github.com/MarceloFarrMintii/daren.git
+cd daren
 npm ci
 npm run dev
 ```
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000). The demo starts with no `.env` file. Use **中文** in the header to switch languages. Sample conversations and catalog data stay in English.
 
-If port 3000 is in use, run `npm run dev -- --port 3211` instead. Open [127.0.0.1:3211](http://127.0.0.1:3211) and use that port in every example. In the terminal for the CLI and MCP walkthrough, run `export AFILIA_URL=http://127.0.0.1:3211` on macOS or Linux, or `$env:AFILIA_URL="http://127.0.0.1:3211"` in PowerShell.
+If port 3000 is in use, run `npm run dev -- --port 3211` instead. Open [127.0.0.1:3211](http://127.0.0.1:3211) and use that port in every example. In the terminal for the CLI and MCP walkthrough, run `export DAREN_URL=http://127.0.0.1:3211` on macOS or Linux, or `$env:DAREN_URL="http://127.0.0.1:3211"` in PowerShell.
 
 1. Choose **Try approval demo**. It queues up to three template drafts for the Vitamin C campaign. No model is called.
 2. In **Approvals**, read the first invitation. Choose **Approve & send** on one and **Reject** on another. Only the approved invitation reaches the simulator.
@@ -46,7 +46,7 @@ If port 3000 is in use, run `npm run dev -- --port 3211` instead. Open [127.0.0.
 [Creator search](docs/media/creators-en.webp) · [Approvals](docs/media/approvals-en.webp) · [Inbox](docs/media/inbox-en.webp) · [Samples](docs/media/samples-en.webp)
 </details>
 
-**Want to use this workflow again?** Click **★ Star** at the top of [the GitHub repository](https://github.com/MarceloFarrMintii/postsprig) to save PostSprig for later.
+**Want to use this workflow again?** Click **★ Star** at the top of [the GitHub repository](https://github.com/MarceloFarrMintii/daren) to save Daren for later.
 
 ## What needs approval?
 
@@ -78,7 +78,7 @@ To run a scripted MCP client, keep **Review agent invitations** enabled and run 
 
 | Interface | Where to start |
 | --- | --- |
-| MCP · 15 tools and one prompt | [Streamable HTTP setup](docs/integrations/mcp.md) at `http://127.0.0.1:3000/api/mcp` · [agent instructions](skills/afilia/SKILL.md) |
+| MCP · 15 tools and one prompt | [Streamable HTTP setup](docs/integrations/mcp.md) at `http://127.0.0.1:3000/api/mcp` · [agent instructions](skills/daren/SKILL.md) |
 | REST · 20 operations including the index | [Endpoint reference](docs/integrations/rest-api.md) · [OpenAPI 3.1](docs/integrations/openapi.json) · `GET /api/v1` |
 | CLI | [Commands and flags](docs/integrations/cli.md) · `npm run cli -- help` |
 
@@ -90,14 +90,14 @@ Keep the demo bound to loopback. Anyone with access to an unauthenticated local 
 
 | Surface | Credential |
 | --- | --- |
-| Dashboard | HTTP Basic, user `admin` and `POSTSPRIG_ADMIN_PASSWORD` |
-| REST and MCP | `Authorization: Bearer` with `AFILIA_API_KEY` |
+| Dashboard | HTTP Basic, user `admin` and `DAREN_ADMIN_PASSWORD` |
+| REST and MCP | `Authorization: Bearer` with `DAREN_API_KEY` |
 
 See [.env.example](.env.example) and the [security policy](SECURITY.md). One missing secret or two identical values result in HTTP 503. The activity log labels the calling tool. It cannot verify a person's identity.
 
-Use one server process and persistent local storage. Demo data lives in `.data/afilia.json` unless `AFILIA_DATA_DIR` is set. **Shop settings → Reset demo data** discards local changes. Back up the file first if needed. The CLI name `afilia`, `AFILIA_*` settings and storage names remain for compatibility.
+Use one server process and persistent local storage. Demo data lives in `.data/daren.json` unless `DAREN_DATA_DIR` is set. **Shop settings → Reset demo data** discards local changes. Back up the file first if needed.
 
-The experimental adapter under [src/lib/tiktok](src/lib/tiktok/) is outside this demo. Keep `AFILIA_MODE=demo`. Do not use production credentials or expose this instance as a public service.
+The experimental adapter under [src/lib/tiktok](src/lib/tiktok/) is outside this demo. Keep `DAREN_MODE=demo`. Do not use production credentials or expose this instance as a public service.
 
 ## Development
 
@@ -106,6 +106,6 @@ npx playwright install chromium
 npm run verify
 ```
 
-The verification suite runs ESLint, type checks, Vitest, a production build, HTTP integration checks and browser tests. Tests use isolated demo stores. For a second browser after the build, install WebKit with `npx playwright install webkit` and run `POSTSPRIG_BROWSER=webkit npm run test:e2e` on macOS or Linux.
+The verification suite runs ESLint, type checks, Vitest, a production build, HTTP integration checks and browser tests. Tests use isolated demo stores. For a second browser after the build, install WebKit with `npx playwright install webkit` and run `DAREN_BROWSER=webkit npm run test:e2e` on macOS or Linux.
 
 [Contributing](CONTRIBUTING.md) · [Core rules](src/lib/core/guardrails.ts) · [Demo data](src/lib/demo/) · [License](LICENSE)

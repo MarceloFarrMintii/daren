@@ -1,6 +1,6 @@
 # CLI
 
-Source: `bin/afilia.mjs`. A thin client over [REST v1](rest-api.md); it has no logic of its own beyond argument checks, output formatting and the `send` shortcut. Shared concepts: [README.md](README.md).
+Source: `bin/daren.mjs`. A thin client over [REST v1](rest-api.md); it has no logic of its own beyond argument checks, output formatting and the `send` shortcut. Shared concepts: [README.md](README.md).
 
 ## Run
 
@@ -8,17 +8,17 @@ Use `campaigns` to find an active campaign before `plan` or `send`. In the seede
 
 ```bash
 npm run dev                 # in another terminal
-npm run cli -- status       # same as: node bin/afilia.mjs status
+npm run cli -- status       # same as: node bin/daren.mjs status
 npm run cli                 # prints help
 npm run cli -- help reply   # help for one command (same as: reply --help)
 ```
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AFILIA_URL` | `http://127.0.0.1:3000` | Server to call (trailing `/` removed) |
-| `AFILIA_API_KEY` | unset | Sent as `Authorization: Bearer <key>` when set |
+| `DAREN_URL` | `http://127.0.0.1:3000` | Server to call (trailing `/` removed) |
+| `DAREN_API_KEY` | unset | Sent as `Authorization: Bearer <key>` when set |
 
-Every request carries `X-Afilia-Source: cli`, so actions appear as `cli` in the audit log. Add `--json` to any command to print the raw `data` from the API.
+Every request carries `X-Daren-Source: cli`, so actions appear as `cli` in the audit log. Add `--json` to any command to print the raw `data` from the API.
 
 ## Commands
 
@@ -76,15 +76,15 @@ Errors go to stderr and start with `✗`.
 
 | Outcome | Output | Exit |
 | --- | --- | --- |
-| Success, help (`afilia`, `help`, `--help`) | Formatted text or JSON | 0 |
+| Success, help (`daren`, `help`, `--help`) | Formatted text or JSON | 0 |
 | Unknown command | `✗ Unknown command "x". Did you mean "y"?` and help | 1 |
 | Usage error (missing id, unknown option, bad number, bad `--status`, empty reply) | `✗ <problem>` and the command's usage line | 1 |
 | API error | `✗ <error> (HTTP <status>)`; for `400` each validation issue as `• <field>: <message>`; for `401`, `403`, `404` a hint line | 1 |
 | Plain-text proxy error (`403`, `503`) | `✗ <first line of the body> (HTTP <status>)` | 1 |
-| Server unreachable | `✗ Cannot reach PostSprig at <AFILIA_URL>. Check AFILIA_URL and start the server (npm run dev).` | 1 |
-| Response that is not PostSprig JSON | `✗ Unexpected response from <AFILIA_URL> (not the PostSprig API?).` | 1 |
+| Server unreachable | `✗ Cannot reach Daren at <DAREN_URL>. Check DAREN_URL and start the server (npm run dev).` | 1 |
+| Response that is not Daren JSON | `✗ Unexpected response from <DAREN_URL> (not the Daren API?).` | 1 |
 | `send` with nothing sendable | `Nothing to send.` (or `[]` with `--json`) | 0 |
 
 ## Tests
 
-`tests/cli.test.ts` runs the CLI in-process against the REST router on a fresh simulated demo shop (no server, no TikTok), plus two runs of the real `bin/afilia.mjs` process (help, and an unreachable `AFILIA_URL`). `tests/contract.test.ts` fails if this page's command table and the CLI's commands drift apart.
+`tests/cli.test.ts` runs the CLI in-process against the REST router on a fresh simulated demo shop (no server, no TikTok), plus two runs of the real `bin/daren.mjs` process (help, and an unreachable `DAREN_URL`). `tests/contract.test.ts` fails if this page's command table and the CLI's commands drift apart.

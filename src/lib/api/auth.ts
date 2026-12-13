@@ -2,12 +2,12 @@ import { timingSafeEqual } from "node:crypto"
 import type { Source } from "../core/types"
 
 /**
- * When AFILIA_API_KEY is set, API and MCP calls need `Authorization: Bearer <key>`.
+ * When DAREN_API_KEY is set, API and MCP calls need `Authorization: Bearer <key>`.
  * Without it (local development) the endpoints are open.
  */
 export function authorize(req: Request): Response | null {
-  const key = process.env.AFILIA_API_KEY
-  if (!key) return process.env.AFILIA_MODE === "live" ? Response.json({ error: "API credentials required" }, { status: 503 }) : null
+  const key = process.env.DAREN_API_KEY
+  if (!key) return process.env.DAREN_MODE === "live" ? Response.json({ error: "API credentials required" }, { status: 503 }) : null
   const got = /^Bearer +(.+)$/i.exec(req.headers.get("authorization") ?? "")?.[1] ?? ""
   const a = Buffer.from(got)
   const b = Buffer.from(key)
@@ -16,6 +16,6 @@ export function authorize(req: Request): Response | null {
 }
 
 export function sourceOf(req: Request, fallback: Source = "api"): Source {
-  const s = req.headers.get("x-afilia-source")
+  const s = req.headers.get("x-daren-source")
   return s === "cli" || s === "mcp" ? s : fallback
 }

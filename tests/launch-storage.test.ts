@@ -7,7 +7,7 @@ import { DEFAULT_GUARDRAILS } from "@/lib/core/guardrails"
 import { load, mutate, save, StorageError } from "@/lib/core/store"
 
 const ENV_KEYS = [
-  "AFILIA_DATA_DIR", "AFILIA_MODE", "AFILIA_API_KEY", "POSTSPRIG_ADMIN_PASSWORD", "VERCEL",
+  "DAREN_DATA_DIR", "DAREN_MODE", "DAREN_API_KEY", "DAREN_ADMIN_PASSWORD", "VERCEL",
   "TIKTOK_APP_KEY", "TIKTOK_APP_SECRET", "TIKTOK_ACCESS_TOKEN", "TIKTOK_SHOP_CIPHER", "TIKTOK_SHOP_NAME",
 ] as const
 
@@ -18,9 +18,9 @@ let fetchSpy: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
   savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]))
   for (const k of ENV_KEYS) delete process.env[k]
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "afilia-launch-store-"))
-  process.env.AFILIA_DATA_DIR = dir
-  process.env.AFILIA_MODE = "demo"
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "daren-launch-store-"))
+  process.env.DAREN_DATA_DIR = dir
+  process.env.DAREN_MODE = "demo"
   fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
     throw new Error("Network access is not allowed in tests")
   })
@@ -37,14 +37,14 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-const demoFile = () => path.join(dir, "afilia.json")
+const demoFile = () => path.join(dir, "daren.json")
 const liveFile = () => path.join(dir, "live.json")
 const leftovers = () => fs.readdirSync(dir).filter((f) => f.endsWith(".tmp"))
 const asLive = () => {
-  process.env.AFILIA_MODE = "live"
+  process.env.DAREN_MODE = "live"
 }
 const asDemo = () => {
-  process.env.AFILIA_MODE = "demo"
+  process.env.DAREN_MODE = "demo"
 }
 
 /* ------------------------------------------------------------ corrupt data is preserved */
@@ -84,7 +84,7 @@ describe("invalid shop data is never overwritten", () => {
     expect(fs.readFileSync(demoFile(), "utf8")).toBe(bad)
     expect(fs.statSync(demoFile()).mtimeMs).toBe(stat.mtimeMs)
     expect(leftovers()).toEqual([])
-    expect(fs.readdirSync(dir).sort()).toEqual(["afilia.json"])
+    expect(fs.readdirSync(dir).sort()).toEqual(["daren.json"])
   })
 
   it("does not reseed when the data file cannot be read", () => {
@@ -116,7 +116,7 @@ describe("invalid shop data is never overwritten", () => {
   it("refuses a data directory that is actually a file", () => {
     const blocker = path.join(dir, "blocker")
     fs.writeFileSync(blocker, "keep me")
-    process.env.AFILIA_DATA_DIR = blocker
+    process.env.DAREN_DATA_DIR = blocker
     expect(() => load()).toThrow(StorageError)
     expect(fs.readFileSync(blocker, "utf8")).toBe("keep me")
   })
@@ -207,17 +207,17 @@ describe("live mode without real credentials", () => {
   it("requires separate dashboard and API secrets", () => {
     asLive()
     expect(() => svc.provider()).toThrow(/separate dashboard and API credentials/)
-    process.env.POSTSPRIG_ADMIN_PASSWORD = "same-value"
-    process.env.AFILIA_API_KEY = "same-value"
+    process.env.DAREN_ADMIN_PASSWORD = "same-value"
+    process.env.DAREN_API_KEY = "same-value"
     expect(() => svc.provider()).toThrow(/separate dashboard and API credentials/)
-    process.env.AFILIA_API_KEY = "other-value"
+    process.env.DAREN_API_KEY = "other-value"
     expect(() => svc.provider()).toThrow(/no authorized shop/)
   })
 
   it("needs every shop credential before building a live adapter", () => {
     asLive()
-    process.env.POSTSPRIG_ADMIN_PASSWORD = "dashboard-test"
-    process.env.AFILIA_API_KEY = "api-test"
+    process.env.DAREN_ADMIN_PASSWORD = "dashboard-test"
+    process.env.DAREN_API_KEY = "api-test"
     process.env.TIKTOK_APP_KEY = "k"
     process.env.TIKTOK_APP_SECRET = "s"
     process.env.TIKTOK_ACCESS_TOKEN = "t"

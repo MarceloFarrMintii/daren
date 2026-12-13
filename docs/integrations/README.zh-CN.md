@@ -1,10 +1,10 @@
-# PostSprig 集成参考（简体中文）
+# Daren 集成参考（简体中文）
 
 本文是英文参考的中文对照版，内容与以下英文页面一致：[README.md](README.md)、[rest-api.md](rest-api.md)、[mcp.md](mcp.md)、[cli.md](cli.md)。机器可读的 REST 描述见 [openapi.json](openapi.json)。若两种语言有出入，以英文版和源代码为准。
 
 REST API、MCP 服务和 CLI 调用同一个服务层（`src/lib/core/service.ts`），执行同一套防护规则（guardrails），写入同一份审计日志。
 
-> **仅限模拟数据。** 本文描述本地开源演示版。店铺 “Lumen Skin Co. (demo)” 及其达人、商品、消息、图片和销售数据均为生成数据。本文内容未经生产环境 TikTok Shop API 验证，文中任何请求都不会发送到 TikTok。`AFILIA_MODE=live` 会启用实验性适配器，不在本文范围内。
+> **仅限模拟数据。** 本文描述本地开源演示版。店铺 “Lumen Skin Co. (demo)” 及其达人、商品、消息、图片和销售数据均为生成数据。本文内容未经生产环境 TikTok Shop API 验证，文中任何请求都不会发送到 TikTok。`DAREN_MODE=live` 会启用实验性适配器，不在本文范围内。
 
 ## 快速开始（本地演示）
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev                      # 服务地址 http://127.0.0.1:3000
 curl -s http://127.0.0.1:3000/api/v1/overview
 npm run cli -- status
-claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
+claude mcp add --transport http daren http://127.0.0.1:3000/api/mcp
 ```
 
 | 入口 | 地址 |
@@ -21,18 +21,18 @@ claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
 | 控制台 | `http://127.0.0.1:3000/` |
 | REST v1 | `http://127.0.0.1:3000/api/v1`（该路径本身返回路由列表，末尾不要加 `/`） |
 | MCP（Streamable HTTP） | `http://127.0.0.1:3000/api/mcp` |
-| CLI | `npm run cli -- <命令>`；目标由 `AFILIA_URL` 指定（默认 `http://127.0.0.1:3000`） |
+| CLI | `npm run cli -- <命令>`；目标由 `DAREN_URL` 指定（默认 `http://127.0.0.1:3000`） |
 
 请使用 `127.0.0.1` 或 `localhost`。未配置凭据时，应用只响应 `Host` 为 `localhost`、`127.0.0.1` 或 `[::1]`（任意端口）的请求，其他主机名返回 `403`。
 
 ## 访问控制与本地操作角色
 
-PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts`、`src/lib/api/auth.ts`）。
+Daren 没有用户账号，访问由两个环境变量决定（`src/proxy.ts`、`src/lib/api/auth.ts`）。
 
 | 配置 | 控制台 | REST `/api/v1` 与 MCP `/api/mcp` |
 | --- | --- | --- |
 | 两者都未设置（默认本地演示） | 本机 `Host` 可直接访问 | 本机 `Host` 可直接访问 |
-| `POSTSPRIG_ADMIN_PASSWORD` 与 `AFILIA_API_KEY` 都设置且取值不同 | HTTP Basic 认证，用户名 `admin`，密码为 `POSTSPRIG_ADMIN_PASSWORD` | `Authorization: Bearer <AFILIA_API_KEY>` |
+| `DAREN_ADMIN_PASSWORD` 与 `DAREN_API_KEY` 都设置且取值不同 | HTTP Basic 认证，用户名 `admin`，密码为 `DAREN_ADMIN_PASSWORD` | `Authorization: Bearer <DAREN_API_KEY>` |
 | 只设置其中一个，或两者相同 | `503`（纯文本） | `503`（纯文本） |
 
 | 角色 | 凭据 | 审计来源 | 权限 |
@@ -42,7 +42,7 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 在开放的本地演示中，能访问该端口的人同时拥有两种角色。要分离角色，请同时设置两个密钥：密码交给负责审核的人，API 密钥交给智能体。
 
-审计日志（`GET /api/v1/activity`，控制台“智能体与 API”页面）记录的是来源，而不是具体的人。REST 调用方可发送 `X-Afilia-Source: cli` 或 `mcp`；其他任何值（包括 `ui`）都记为 `api`。集成无法以 `ui` 身份操作。
+审计日志（`GET /api/v1/activity`，控制台“智能体与 API”页面）记录的是来源，而不是具体的人。REST 调用方可发送 `X-Daren-Source: cli` 或 `mcp`；其他任何值（包括 `ui`）都记为 `api`。集成无法以 `ui` 身份操作。
 
 ## 审核边界
 
@@ -50,9 +50,9 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 | 操作 | REST / MCP / CLI 是否可用 | 是否进入审核队列 |
 | --- | --- | --- |
-| 邀约消息：`POST /outreach/send`、`send_outreach`、`afilia send` | 可用 | **是**（`requireApproval` 开启时）。通过防护检查的条目记为 `pending_approval`；在操作员批准前不会发给达人，也不占用配额 |
-| 消息回复：`POST /inbox/{id}`、`reply_to_creator`、`afilia reply` | 可用 | **否**，立即发送 |
-| 样品决定：`POST /samples/review`、`review_sample_requests`、`afilia approve` / `afilia reject` | 可用 | **否**，立即生效 |
+| 邀约消息：`POST /outreach/send`、`send_outreach`、`daren send` | 可用 | **是**（`requireApproval` 开启时）。通过防护检查的条目记为 `pending_approval`；在操作员批准前不会发给达人，也不占用配额 |
+| 消息回复：`POST /inbox/{id}`、`reply_to_creator`、`daren reply` | 可用 | **否**，立即发送 |
+| 样品决定：`POST /samples/review`、`review_sample_requests`、`daren approve` / `daren reject` | 可用 | **否**，立即生效 |
 | 批准或拒绝待审核邀约 | **不可用**（`POST /api/v1/approvals` → `405`；无 MCP 工具；无 CLI 命令） | 仅控制台“邀约审核”页面 |
 | 修改防护规则（含 `requireApproval`） | **不可用**（`PATCH /api/v1/guardrails` → `405`；无 MCP 工具） | 仅控制台“智能体与 API”页面 |
 | 免打扰名单、重置演示、样品里程碑 | **不可用** | 仅控制台 |
@@ -67,10 +67,10 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 | --- | --- | --- |
 | read（只读） | 不应产生改动 | `GET /overview`、`search_creators` |
 | audit-only（仅审计） | 只写入一条审计日志 | `POST /outreach/plan`、`plan_outreach` |
-| write-local（本地写入） | 只修改 PostSprig 数据 | `POST /campaigns`；`GET /inbox/{id}` 与 `read_conversation`（标记已读） |
+| write-local（本地写入） | 只修改 Daren 数据 | `POST /campaigns`；`GET /inbox/{id}` 与 `read_conversation`（标记已读） |
 | write-external（外部写入） | 触达达人或店铺 | `POST /outreach/send`（未进入队列时）、`POST /inbox/{id}`、`POST /samples/review` |
 
-演示环境的附带效果：第一个请求会创建并填充 `.data/afilia.json`（或 `$AFILIA_DATA_DIR/afilia.json`）；读取配额、会话或样品时，会投递已到期的模拟达人回复，并在每周一 00:00 UTC 之后重置周配额。新会话发出后 12–81 秒内可能收到模拟回复，有时还会生成一条新的 `PENDING` 样品申请。
+演示环境的附带效果：第一个请求会创建并填充 `.data/daren.json`（或 `$DAREN_DATA_DIR/daren.json`）；读取配额、会话或样品时，会投递已到期的模拟达人回复，并在每周一 00:00 UTC 之后重置周配额。新会话发出后 12–81 秒内可能收到模拟回复，有时还会生成一条新的 `PENDING` 样品申请。
 
 ## 限制
 
@@ -202,7 +202,7 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 
 ### OpenAPI 导入
 
-`openapi.json` 为 OpenAPI 3.1.0，服务器 `http://127.0.0.1:3000`，可作为文件导入 Postman、Insomnia 或 Bruno。认证为可选（`{}` 或 `bearerAuth`）。每个操作带有 `x-postsprig-effect`（`read`、`audit-only`、`write-local`、`write-external`）。
+`openapi.json` 为 OpenAPI 3.1.0，服务器 `http://127.0.0.1:3000`，可作为文件导入 Postman、Insomnia 或 Bruno。认证为可选（`{}` 或 `bearerAuth`）。每个操作带有 `x-daren-effect`（`read`、`audit-only`、`write-local`、`write-external`）。
 
 ---
 
@@ -212,13 +212,13 @@ PostSprig 没有用户账号，访问由两个环境变量决定（`src/proxy.ts
 | --- | --- |
 | 端点 | `http://127.0.0.1:3000/api/mcp` |
 | 传输 | Streamable HTTP |
-| 服务名 | `afilia` |
-| 认证 | 开放演示无需认证；设置 `AFILIA_API_KEY` 后需 `Authorization: Bearer <key>` |
+| 服务名 | `daren` |
+| 认证 | 开放演示无需认证；设置 `DAREN_API_KEY` 后需 `Authorization: Bearer <key>` |
 | 内容 | 15 个工具、1 个提示词、服务说明 |
 
 ```bash
-claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
-AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent   # 仅在模拟店铺且开启审核时运行
+claude mcp add --transport http daren http://127.0.0.1:3000/api/mcp
+DAREN_URL=http://127.0.0.1:3000 npm run demo:agent   # 仅在模拟店铺且开启审核时运行
 ```
 
 演示脚本会通过模板起草最多三条邀约并提交审核，还可能把一条待回复的会话标记为已读。同一服务进程内的发送与审核操作会按顺序核对每日上限和每周额度，避免并发操作超额。
@@ -253,7 +253,7 @@ AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent   # 仅在模拟店铺且开
 
 ## CLI
 
-`bin/afilia.mjs`，REST v1 的轻量客户端。运行：`npm run cli -- <命令>`；`npm run cli -- help <命令>`（或 `<命令> --help`）显示单个命令的帮助。环境变量：`AFILIA_URL`（默认 `http://127.0.0.1:3000`）、`AFILIA_API_KEY`。每个请求带 `X-Afilia-Source: cli`。任何命令加 `--json` 输出原始 `data`。
+`bin/daren.mjs`，REST v1 的轻量客户端。运行：`npm run cli -- <命令>`；`npm run cli -- help <命令>`（或 `<命令> --help`）显示单个命令的帮助。环境变量：`DAREN_URL`（默认 `http://127.0.0.1:3000`）、`DAREN_API_KEY`。每个请求带 `X-Daren-Source: cli`。任何命令加 `--json` 输出原始 `data`。
 
 | 命令 | 调用 | 作用 |
 | --- | --- | --- |
@@ -283,11 +283,11 @@ AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent   # 仅在模拟店铺且开
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | `403` 纯文本 "This demo requires localhost or configured authentication." | 通过局域网 IP 或其他主机名访问开放演示 | 使用 `http://127.0.0.1:3000`，或同时设置两个密钥 |
-| `503` 纯文本 "Configure separate POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY values." | 只设置了一个，或两者相同 | 两个都设置且不同，或都不设置 |
-| `401` "Missing or invalid API key" | 已设置 `AFILIA_API_KEY`，请求头缺失或错误 | 发送 `Authorization: Bearer <key>`；CLI 需导出 `AFILIA_API_KEY` |
-| `503` "API credentials required" | `AFILIA_MODE=live` 且未设置 `AFILIA_API_KEY` | 演示时取消 `AFILIA_MODE` |
-| `422` "Stored shop requires separate dashboard and API credentials" 或 "The experimental adapter has no authorized shop…" | 设置了 `AFILIA_MODE=live` | 取消 `AFILIA_MODE` |
-| CLI 提示 "✗ Cannot reach PostSprig at <url>. Check AFILIA_URL and start the server (npm run dev)." | `AFILIA_URL` 上没有服务 | 运行 `npm run dev`，检查 `AFILIA_URL` |
+| `503` 纯文本 "Configure separate DAREN_ADMIN_PASSWORD and DAREN_API_KEY values." | 只设置了一个，或两者相同 | 两个都设置且不同，或都不设置 |
+| `401` "Missing or invalid API key" | 已设置 `DAREN_API_KEY`，请求头缺失或错误 | 发送 `Authorization: Bearer <key>`；CLI 需导出 `DAREN_API_KEY` |
+| `503` "API credentials required" | `DAREN_MODE=live` 且未设置 `DAREN_API_KEY` | 演示时取消 `DAREN_MODE` |
+| `422` "Stored shop requires separate dashboard and API credentials" 或 "The experimental adapter has no authorized shop…" | 设置了 `DAREN_MODE=live` | 取消 `DAREN_MODE` |
+| CLI 提示 "✗ Cannot reach Daren at <url>. Check DAREN_URL and start the server (npm run dev)." | `DAREN_URL` 上没有服务 | 运行 `npm run dev`，检查 `DAREN_URL` |
 | CLI 提示 `✗ This demo requires localhost… (HTTP 403)` 或 `✗ Configure separate… (HTTP 503)` | 代理返回了纯文本（上面的 `403`/`503`） | 同上 |
 | CLI 提示 `✗ Unknown option …` 或 `✗ Missing <…>` | 用法错误，未发送任何请求 | 运行 `npm run cli -- help <命令>` |
 | `400` "Expected a JSON request body" | POST 缺少或包含非法 JSON | 发送合法 JSON |
@@ -296,9 +296,9 @@ AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent   # 仅在模拟店铺且开
 | 所有条目都是 `pending_approval` | `requireApproval` 开启（默认） | 正常；由操作员在“邀约审核”中批准 |
 | 条目 `blocked` 并附 `reasons` | 防护规则拒绝 | 修正原因，不要原样重发 |
 | 规划结果少于 `limit` | 已联系、不可邀约、粉丝不足、免打扰或已排队的达人被跳过 | 放宽 `filters` 或更换商品 |
-| `422` "Invalid shop data…" | `.data/afilia.json` 无法读取或无效 | 恢复备份或重置演示 |
-| `422` "Could not save shop data…" | 数据目录不可写或磁盘已满 | 检查 `.data/` 或 `AFILIA_DATA_DIR` 权限 |
-| 需要干净的演示数据 | — | 控制台“店铺设置 → Reset demo data”。或停止服务后删除 `.data/afilia.json`，下次请求会重新生成（所有演示改动都会丢失） |
+| `422` "Invalid shop data…" | `.data/daren.json` 无法读取或无效 | 恢复备份或重置演示 |
+| `422` "Could not save shop data…" | 数据目录不可写或磁盘已满 | 检查 `.data/` 或 `DAREN_DATA_DIR` 权限 |
+| 需要干净的演示数据 | — | 控制台“店铺设置 → Reset demo data”。或停止服务后删除 `.data/daren.json`，下次请求会重新生成（所有演示改动都会丢失） |
 
 ## 控制台页面名称对照
 

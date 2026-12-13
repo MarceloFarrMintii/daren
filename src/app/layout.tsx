@@ -7,7 +7,7 @@ import { getCopy } from "@/lib/locale"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "PostSprig · Creator partnerships",
+  title: "Daren · Creator partnerships",
   description: "A self-hosted workspace for TikTok Shop affiliate outreach. Explore creator matching, invitations and sample tracking with a simulated shop.",
   robots: { index: false, follow: false },
 }

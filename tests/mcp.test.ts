@@ -8,8 +8,8 @@ beforeAll(async () => {
   freshDataDir()
   const { createMcpHandler } = await import("mcp-handler")
   const { registerTools, INSTRUCTIONS } = await import("@/lib/mcp/server")
-  const handler = createMcpHandler(registerTools, { serverInfo: { name: "afilia", version: "test" }, instructions: INSTRUCTIONS })
-  const transport = new StreamableHTTPClientTransport(new URL("http://afilia.test/api/mcp"), {
+  const handler = createMcpHandler(registerTools, { serverInfo: { name: "daren", version: "test" }, instructions: INSTRUCTIONS })
+  const transport = new StreamableHTTPClientTransport(new URL("http://daren.test/api/mcp"), {
     fetch: (url: string | URL, init?: RequestInit) => handler(new Request(url, init)),
   })
   client = new Client({ name: "vitest-agent", version: "1.0.0" })

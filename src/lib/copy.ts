@@ -1,5 +1,5 @@
 export type Locale = "en" | "zh"
-export const localeCookie = "postsprig_locale"
+export const localeCookie = "daren_locale"
 
 const zhLabels: Record<string, string> = {
   "Beauty & Personal Care": "美妆个护", Fashion: "时尚服饰", "Home & Kitchen": "家居厨具",

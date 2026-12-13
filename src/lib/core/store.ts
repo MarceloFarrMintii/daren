@@ -43,8 +43,8 @@ export type State = {
 }
 
 function dataFile() {
-  const dir = process.env.AFILIA_DATA_DIR?.trim() || (process.env.VERCEL ? "/tmp/afilia" : path.join(process.cwd(), ".data"))
-  return path.join(dir, process.env.AFILIA_MODE === "live" ? "live.json" : "afilia.json")
+  const dir = process.env.DAREN_DATA_DIR?.trim() || (process.env.VERCEL ? "/tmp/daren" : path.join(process.cwd(), ".data"))
+  return path.join(dir, process.env.DAREN_MODE === "live" ? "live.json" : "daren.json")
 }
 
 let seeder: (() => State) | null = null
@@ -66,7 +66,7 @@ export function load(): State {
     }
     if (!seeder) throw new StorageError("No shop data source is configured.")
     const fresh = seeder()
-    if (process.env.AFILIA_MODE === "live") {
+    if (process.env.DAREN_MODE === "live") {
       fresh.campaigns = []
       fresh.activity = []
       fresh.outreach = []

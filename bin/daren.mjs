@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PostSprig CLI: a thin client over the REST API. Usage: afilia <command> [args] [--flags]
+// Daren CLI: a thin client over the REST API. Usage: daren <command> [args] [--flags]
 import { realpathSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
@@ -234,9 +234,9 @@ function checkUsage(name, def, args, rawFlags) {
 export function helpText(base = DEFAULT_URL, hasKey = false) {
   const col = 44
   const lines = Object.values(COMMANDS).map((c) => (c.usage.length > col ? `  ${c.usage}\n  ${"".padEnd(col)} ${c.summary}` : `  ${c.usage.padEnd(col)} ${c.summary}`))
-  return `afilia — TikTok Shop affiliates from the terminal (PostSprig REST client)
+  return `daren — TikTok Shop affiliates from the terminal (Daren REST client)
 
-Usage: afilia <command> [arguments] [options]
+Usage: daren <command> [arguments] [options]
 
 Commands:
 ${lines.join("\n")}
@@ -248,13 +248,13 @@ Options:
   --            Stop reading options (e.g. reply cv_1 -- --text starting with dashes)
 
 Outreach approvals and guardrail changes are dashboard-only.
-Server: AFILIA_URL=${base}${hasKey ? " (AFILIA_API_KEY set)" : " · set AFILIA_API_KEY if the server requires it"}`
+Server: DAREN_URL=${base}${hasKey ? " (DAREN_API_KEY set)" : " · set DAREN_API_KEY if the server requires it"}`
 }
 
 function commandHelp(name) {
   const c = COMMANDS[name]
   const aliases = c.aliases?.length ? `\nAlias: ${c.aliases.join(", ")}` : ""
-  return `Usage: afilia ${c.usage} [--json]\n\n${c.summary}.${aliases}`
+  return `Usage: daren ${c.usage} [--json]\n\n${c.summary}.${aliases}`
 }
 
 /** Closest command name within two edits, for "Did you mean …?". */
@@ -274,9 +274,9 @@ function suggest(word) {
 }
 
 const HINTS = {
-  401: "Set AFILIA_API_KEY to the server's API key.",
-  403: `Use ${DEFAULT_URL} (localhost), or configure POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY on the server.`,
-  404: "Check the id. Unknown paths mean AFILIA_URL may point at something other than PostSprig.",
+  401: "Set DAREN_API_KEY to the server's API key.",
+  403: `Use ${DEFAULT_URL} (localhost), or configure DAREN_ADMIN_PASSWORD and DAREN_API_KEY on the server.`,
+  404: "Check the id. Unknown paths mean DAREN_URL may point at something other than Daren.",
 }
 
 /** Formats an API failure: error, validation issues as `path: message`, and a hint. */
@@ -303,14 +303,14 @@ export async function main(argv, io = {}) {
   const doFetch = io.fetch ?? globalThis.fetch
   const out = io.out ?? ((s) => process.stdout.write(s + "\n"))
   const err = io.err ?? ((s) => process.stderr.write(s + "\n"))
-  const base = (env.AFILIA_URL || DEFAULT_URL).replace(/\/+$/, "")
-  const key = env.AFILIA_API_KEY
+  const base = (env.DAREN_URL || DEFAULT_URL).replace(/\/+$/, "")
+  const key = env.DAREN_API_KEY
 
   let parsed
   try {
     parsed = parseArgs(argv)
   } catch (e) {
-    err(`✗ ${e.message}\nRun "afilia help" for usage.`)
+    err(`✗ ${e.message}\nRun "daren help" for usage.`)
     return 1
   }
   const { cmd, rawCmd, args, flags } = parsed
@@ -340,12 +340,12 @@ export async function main(argv, io = {}) {
   const api = async (method, path, body) => {
     const res = await doFetch(`${base}/api/v1/${path}`, {
       method,
-      headers: { "content-type": "application/json", "x-afilia-source": "cli", ...(key ? { authorization: `Bearer ${key}` } : {}) },
+      headers: { "content-type": "application/json", "x-daren-source": "cli", ...(key ? { authorization: `Bearer ${key}` } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     })
     if (!res.ok) throw new ApiFailure(await apiError(res))
     const json = await res.json().catch(() => undefined)
-    if (!json || !("data" in json)) throw new ApiFailure(`✗ Unexpected response from ${base} (not the PostSprig API?).`)
+    if (!json || !("data" in json)) throw new ApiFailure(`✗ Unexpected response from ${base} (not the Daren API?).`)
     return json.data
   }
   const json = !!flags.json
@@ -356,11 +356,11 @@ export async function main(argv, io = {}) {
     await def.run({ api, print, json, flags: single, args })
     return 0
   } catch (e) {
-    if (e instanceof UsageError) err(`✗ ${e.message}\nUsage: afilia ${def.usage}`)
+    if (e instanceof UsageError) err(`✗ ${e.message}\nUsage: daren ${def.usage}`)
     else if (e instanceof ApiFailure) err(e.message)
     else if (e?.message === "fetch failed" || e?.cause?.code === "ECONNREFUSED")
-      err(`✗ Cannot reach PostSprig at ${base}. Check AFILIA_URL and start the server (npm run dev).`)
-    else if (e instanceof TypeError && /URL/i.test(e.message)) err(`✗ AFILIA_URL is not a valid URL: ${env.AFILIA_URL}`)
+      err(`✗ Cannot reach Daren at ${base}. Check DAREN_URL and start the server (npm run dev).`)
+    else if (e instanceof TypeError && /URL/i.test(e.message)) err(`✗ DAREN_URL is not a valid URL: ${env.DAREN_URL}`)
     else err(`✗ ${e?.message ?? e}`)
     return 1
   }

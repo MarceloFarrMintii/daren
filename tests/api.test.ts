@@ -29,15 +29,15 @@ describe("REST API", () => {
     expect(r.status).toBe(400)
   })
   it("tags CLI calls as cli in the audit log", async () => {
-    await call("POST", "campaigns", { name: "Lip mask test", productId: "pr_lip" }, { "x-afilia-source": "cli" })
+    await call("POST", "campaigns", { name: "Lip mask test", productId: "pr_lip" }, { "x-daren-source": "cli" })
     const r = await call("GET", "activity?limit=1")
     expect(r.json.data[0].source).toBe("cli")
   })
   it("requires the API key when configured", async () => {
-    process.env.AFILIA_API_KEY = "secret"
+    process.env.DAREN_API_KEY = "secret"
     expect((await call("GET", "overview")).status).toBe(401)
     expect((await call("GET", "overview", undefined, { authorization: "Bearer secret" })).status).toBe(200)
-    delete process.env.AFILIA_API_KEY
+    delete process.env.DAREN_API_KEY
   })
 })
 

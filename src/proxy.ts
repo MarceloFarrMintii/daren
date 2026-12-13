@@ -13,9 +13,9 @@ export function proxy(req: NextRequest) {
       return new Response("API requests from another browser origin are not accepted.", { status: 403 })
     }
   }
-  const password = process.env.POSTSPRIG_ADMIN_PASSWORD
-  const key = process.env.AFILIA_API_KEY
-  const live = process.env.AFILIA_MODE === "live"
+  const password = process.env.DAREN_ADMIN_PASSWORD
+  const key = process.env.DAREN_API_KEY
+  const live = process.env.DAREN_MODE === "live"
   if (!live && !key && !password) {
     const host = req.headers.get("host") ?? ""
     if (!/^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/i.test(host)) {
@@ -24,13 +24,13 @@ export function proxy(req: NextRequest) {
     return NextResponse.next()
   }
   if (!password || !key || password === key) {
-    return new Response("Configure separate POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY values.", { status: 503 })
+    return new Response("Configure separate DAREN_ADMIN_PASSWORD and DAREN_API_KEY values.", { status: 503 })
   }
   if (api) return NextResponse.next() // Route handlers check the bearer key.
   const expected = Buffer.from("Basic " + Buffer.from("admin:" + password).toString("base64"))
   const actual = Buffer.from(req.headers.get("authorization") ?? "")
   if (actual.length === expected.length && timingSafeEqual(actual, expected)) return NextResponse.next()
-  return new Response("Sign in to PostSprig", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="PostSprig", charset="UTF-8"' } })
+  return new Response("Sign in to Daren", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="Daren", charset="UTF-8"' } })
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image).*)"] }

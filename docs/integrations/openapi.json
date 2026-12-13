@@ -1,10 +1,10 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PostSprig REST API",
+    "title": "Daren REST API",
     "version": "v1",
-    "summary": "Local REST API of the PostSprig open-source affiliate manager.",
-    "description": "Describes `src/lib/api/router.ts`. Every success body is `{ \"data\": … }` except `GET /api/v1`.\n\nThe default target is the local simulated demo shop (`npm run dev`, http://127.0.0.1:3000). Shop name, creators, products and images are simulated. No production TikTok Shop behaviour is verified by this document.\n\nApprovals and guardrail settings are read-only here; they change only in the dashboard.\n\nOptional header `X-Afilia-Source: cli | mcp` tags audit-log entries. Any other value, or none, is recorded as `api`.\n\n`x-postsprig-effect`: `read` (no intended change; the demo clock may still deliver due simulated replies), `audit-only` (writes an audit entry), `write-local` (changes PostSprig data), `write-external` (reaches creators or the shop).",
+    "summary": "Local REST API of the Daren open-source affiliate manager.",
+    "description": "Describes `src/lib/api/router.ts`. Every success body is `{ \"data\": … }` except `GET /api/v1`.\n\nThe default target is the local simulated demo shop (`npm run dev`, http://127.0.0.1:3000). Shop name, creators, products and images are simulated. No production TikTok Shop behaviour is verified by this document.\n\nApprovals and guardrail settings are read-only here; they change only in the dashboard.\n\nOptional header `X-Daren-Source: cli | mcp` tags audit-log entries. Any other value, or none, is recorded as `api`.\n\n`x-daren-effect`: `read` (no intended change; the demo clock may still deliver due simulated replies), `audit-only` (writes an audit entry), `write-local` (changes Daren data), `write-external` (reaches creators or the shop).",
     "license": {
       "name": "AGPL-3.0-only",
       "identifier": "AGPL-3.0-only"
@@ -61,7 +61,7 @@
         ],
         "summary": "List endpoints",
         "description": "Returns the route table and the shop mode. Not wrapped in `data`.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Route table.",
@@ -93,7 +93,7 @@
         ],
         "summary": "Shop overview",
         "description": "KPIs, quota, 30 days of sales, funnel, the 8 latest activity entries, campaigns and products.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Success. The payload is wrapped in `data`.",
@@ -133,7 +133,7 @@
         ],
         "summary": "Search and rank creators",
         "description": "Filters the marketplace, then ranks by fit (0–100). The shop returns at most `limit` creators (default 60) before ranking.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "query",
@@ -265,7 +265,7 @@
         ],
         "summary": "Creator detail",
         "description": "Profile, conversation, samples, outreach history and do-not-contact flag. `id` may be a creator id or a handle (with or without `@`).",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "id",
@@ -320,7 +320,7 @@
         ],
         "summary": "List products",
         "description": "Products available for affiliate campaigns.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Success. The payload is wrapped in `data`.",
@@ -363,7 +363,7 @@
         ],
         "summary": "List campaigns",
         "description": "Campaigns with product and stats.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Success. The payload is wrapped in `data`.",
@@ -404,7 +404,7 @@
         ],
         "summary": "Create a campaign",
         "description": "Creates an `active` campaign and logs `campaign.create`. Missing filters default to the product's category. Unknown product → 422.",
-        "x-postsprig-effect": "write-local",
+        "x-daren-effect": "write-local",
         "requestBody": {
           "required": true,
           "content": {
@@ -457,7 +457,7 @@
         ],
         "summary": "Plan outreach (sends nothing)",
         "description": "Ranks creators not yet contacted, eligible, above the follower minimum, not on do-not-contact and not already queued, then drafts one message each and runs the guardrails. Sends nothing; writes one `outreach.plan` audit entry. Unknown or inactive campaign → 422.",
-        "x-postsprig-effect": "audit-only",
+        "x-daren-effect": "audit-only",
         "requestBody": {
           "required": true,
           "content": {
@@ -510,7 +510,7 @@
         ],
         "summary": "Send or queue invitations",
         "description": "Checks guardrails per creator. With `requireApproval` on (the default), every item that passes is stored as `pending_approval` and nothing reaches creators until a human approves it in the dashboard. With it off, eligible invitations are sent directly. New conversations use weekly quota. Per-item failures return 200 with `status: blocked`. Not idempotent. Unknown or inactive campaign → 422.",
-        "x-postsprig-effect": "write-external",
+        "x-daren-effect": "write-external",
         "requestBody": {
           "required": true,
           "content": {
@@ -566,7 +566,7 @@
         ],
         "summary": "List pending approvals",
         "description": "Messages with status `pending_approval`. Read-only: approving or rejecting is dashboard-only (POST returns 405).",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Success. The payload is wrapped in `data`.",
@@ -609,7 +609,7 @@
         ],
         "summary": "List conversations",
         "description": "Conversation summaries.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "unread",
@@ -666,7 +666,7 @@
         ],
         "summary": "Read a conversation (marks it read)",
         "description": "Full message list. Side effect: sets `unread` to 0.",
-        "x-postsprig-effect": "write-local",
+        "x-daren-effect": "write-local",
         "parameters": [
           {
             "name": "id",
@@ -719,7 +719,7 @@
         ],
         "summary": "Reply in a conversation",
         "description": "Sends immediately to the creator. No approval queue. Refused with 422 when the text is empty, too long, has an unfilled {{placeholder}} or a blocked phrase, the creator is on do-not-contact, the unanswered limit is reached, or the conversation is unknown.",
-        "x-postsprig-effect": "write-external",
+        "x-daren-effect": "write-external",
         "parameters": [
           {
             "name": "id",
@@ -792,7 +792,7 @@
         ],
         "summary": "Draft a reply",
         "description": "Rule-based draft. Sends nothing and does not mark the conversation read. Unknown conversation → 422.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "id",
@@ -852,7 +852,7 @@
         ],
         "summary": "List sample requests",
         "description": "Sample applications with creator and product.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "status",
@@ -909,7 +909,7 @@
         ],
         "summary": "Approve or decline sample requests",
         "description": "Takes effect immediately (no approval queue). Records a decision only; shipping is separate. Duplicate ids are ignored. A batch where every id is already decided returns 422; an unknown id stops the batch with 422.",
-        "x-postsprig-effect": "write-external",
+        "x-daren-effect": "write-external",
         "requestBody": {
           "required": true,
           "content": {
@@ -965,7 +965,7 @@
         ],
         "summary": "Weekly outreach quota",
         "description": "New conversations use quota; replies in existing ones do not.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Success. The payload is wrapped in `data`.",
@@ -1005,7 +1005,7 @@
         ],
         "summary": "Sales and outreach report",
         "description": "GMV, orders and outreach results for the last N days.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "days",
@@ -1061,7 +1061,7 @@
         ],
         "summary": "Current guardrails",
         "description": "Read-only. Changing guardrails is dashboard-only (PATCH returns 405).",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "responses": {
           "200": {
             "description": "Success. The payload is wrapped in `data`.",
@@ -1101,7 +1101,7 @@
         ],
         "summary": "Audit log",
         "description": "Newest first. The log keeps the latest 300 entries.",
-        "x-postsprig-effect": "read",
+        "x-daren-effect": "read",
         "parameters": [
           {
             "name": "limit",
@@ -1167,7 +1167,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Required only when `AFILIA_API_KEY` is set. Value: the key itself."
+        "description": "Required only when `DAREN_API_KEY` is set. Value: the key itself."
       }
     },
     "schemas": {
@@ -2465,7 +2465,7 @@
         }
       },
       "Unauthorized": {
-        "description": "`AFILIA_API_KEY` is set and the bearer key is missing or wrong.",
+        "description": "`DAREN_API_KEY` is set and the bearer key is missing or wrong.",
         "content": {
           "application/json": {
             "schema": {

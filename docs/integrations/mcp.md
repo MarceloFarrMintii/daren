@@ -8,31 +8,31 @@ Source: `src/lib/mcp/server.ts` (tools, prompt, instructions) and `src/app/api/m
 | --- | --- |
 | Endpoint | `http://127.0.0.1:3000/api/mcp` |
 | Transport | Streamable HTTP (`GET`, `POST`, `DELETE` on the same URL) |
-| Server name | `afilia` |
-| Auth | None on the open local demo. With `AFILIA_API_KEY` set: header `Authorization: Bearer <key>` |
+| Server name | `daren` |
+| Auth | None on the open local demo. With `DAREN_API_KEY` set: header `Authorization: Bearer <key>` |
 | Contents | 15 tools, 1 prompt, server instructions |
 
 Claude Code:
 
 ```bash
-claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
+claude mcp add --transport http daren http://127.0.0.1:3000/api/mcp
 # with a key:
-claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp \
-  --header "Authorization: Bearer $AFILIA_API_KEY"
+claude mcp add --transport http daren http://127.0.0.1:3000/api/mcp \
+  --header "Authorization: Bearer $DAREN_API_KEY"
 ```
 
 JSON-configured clients:
 
 ```json
-{ "mcpServers": { "afilia": { "url": "http://127.0.0.1:3000/api/mcp" } } }
+{ "mcpServers": { "daren": { "url": "http://127.0.0.1:3000/api/mcp" } } }
 ```
 
-With a key, add `"headers": { "Authorization": "Bearer <AFILIA_API_KEY>" }` next to `url`.
+With a key, add `"headers": { "Authorization": "Bearer <DAREN_API_KEY>" }` next to `url`.
 
 The scripted demo checks that the simulated shop and invitation review are enabled. It lists tools, prepares up to three template invitations, queues eligible drafts and can mark a conversation as read.
 
 ```bash
-AFILIA_URL=http://127.0.0.1:3000 npm run demo:agent
+DAREN_URL=http://127.0.0.1:3000 npm run demo:agent
 ```
 
 Actions that write audit entries through the MCP server use the source `mcp`. Reads such as listing products do not create entries.

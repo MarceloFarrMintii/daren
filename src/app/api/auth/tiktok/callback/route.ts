@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic"
 type Shop = { id: string; name: string; region: string; cipher: string; code: string }
 
 export async function GET(req: Request) {
-  if (process.env.AFILIA_MODE !== "live") return Response.json({ error: "Shop connections are disabled in demo mode." }, { status: 403 })
+  if (process.env.DAREN_MODE !== "live") return Response.json({ error: "Shop connections are disabled in demo mode." }, { status: 403 })
   const url = new URL(req.url)
   const code = url.searchParams.get("code")
   const state = url.searchParams.get("state")

@@ -1,11 +1,11 @@
 ---
-name: afilia
-description: Explore creator partnerships in the local PostSprig simulator. Search creators, draft invitations, review conversations and sample applications, and report simulated results via the PostSprig MCP server or CLI.
+name: daren
+description: Explore creator partnerships in the local Daren simulator. Search creators, draft invitations, review conversations and sample applications, and report simulated results via the Daren MCP server or CLI.
 ---
 
-# PostSprig affiliate assistant
+# Daren affiliate assistant
 
-Use the connected PostSprig MCP server. For CLI access from the repository, use `npm run --silent cli -- <command> --json`. The default base URL is `http://127.0.0.1:3000`. The command and environment variables retain the name `afilia`.
+Use the connected Daren MCP server. For CLI access from the repository, use `npm run --silent cli -- <command> --json`. The default base URL is `http://127.0.0.1:3000`. The command and environment variables retain the name `daren`.
 
 ## Check scope
 

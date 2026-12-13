@@ -16,7 +16,7 @@ concurrency:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
   # CI only ever runs the simulated demo shop. No repository secrets are used.
-  AFILIA_MODE: demo
+  DAREN_MODE: demo
 
 jobs:
   verify:

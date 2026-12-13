@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in PostSprig does not work as documented.
+description: Something in Daren does not work as documented.
 labels: [bug]
 body:
   - type: markdown
@@ -7,7 +7,7 @@ body:
       value: |
         Do not report security vulnerabilities here. Follow `SECURITY.md` in the repository root.
 
-        **Do not paste secrets or real data.** Remove API keys, `POSTSPRIG_ADMIN_PASSWORD`, TikTok app secrets, access tokens, shop ciphers, `.env` files, `.data/*.json` contents, and creator or customer details. Reproduce with the built-in demo shop when you can.
+        **Do not paste secrets or real data.** Remove API keys, `DAREN_ADMIN_PASSWORD`, TikTok app secrets, access tokens, shop ciphers, `.env` files, `.data/*.json` contents, and creator or customer details. Reproduce with the built-in demo shop when you can.
   - type: dropdown
     id: surface
     attributes:
@@ -20,7 +20,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Start from a fresh demo (`AFILIA_MODE=demo`) if possible.
+      description: Start from a fresh demo (`DAREN_MODE=demo`) if possible.
       placeholder: |
         1. npm run dev
         2. npm run cli -- plan cmp_vitc --limit 3

@@ -1,16 +1,16 @@
-# PostSprig integrations
+# Daren integrations
 
-Developer reference for driving PostSprig from code: the REST API, the MCP server and the CLI. All three call the same service layer (`src/lib/core/service.ts`), apply the same guardrails and write to the same audit log.
+Developer reference for driving Daren from code: the REST API, the MCP server and the CLI. All three call the same service layer (`src/lib/core/service.ts`), apply the same guardrails and write to the same audit log.
 
 | Page | Covers |
 | --- | --- |
 | [rest-api.md](rest-api.md) | REST v1: every path, query parameter, request body, response, status code and effect |
 | [openapi.json](openapi.json) | OpenAPI 3.1 description of REST v1, for Postman, Insomnia, Bruno or code generators |
 | [mcp.md](mcp.md) | MCP endpoint, the 15 tools, the `weekly_affiliate_routine` prompt |
-| [cli.md](cli.md) | `afilia` CLI commands, flags and how each maps to REST |
+| [cli.md](cli.md) | `daren` CLI commands, flags and how each maps to REST |
 | [README.zh-CN.md](README.zh-CN.md) | 简体中文对照版 (Simplified Chinese companion) |
 
-> **Simulated data only.** These pages describe the local open-source demo. The shop "Lumen Skin Co. (demo)", its creators, products, messages, images and sales are generated. Nothing here was verified against a production TikTok Shop API, and no request in these pages reaches TikTok. `AFILIA_MODE=live` selects an experimental adapter that is out of scope.
+> **Simulated data only.** These pages describe the local open-source demo. The shop "Lumen Skin Co. (demo)", its creators, products, messages, images and sales are generated. Nothing here was verified against a production TikTok Shop API, and no request in these pages reaches TikTok. `DAREN_MODE=live` selects an experimental adapter that is out of scope.
 
 ## Quick start (local demo)
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev                      # serves http://127.0.0.1:3000
 curl -s http://127.0.0.1:3000/api/v1/overview
 npm run cli -- status
-claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
+claude mcp add --transport http daren http://127.0.0.1:3000/api/mcp
 ```
 
 | Surface | Base URL |
@@ -27,18 +27,18 @@ claude mcp add --transport http afilia http://127.0.0.1:3000/api/mcp
 | Dashboard | `http://127.0.0.1:3000/` |
 | REST v1 | `http://127.0.0.1:3000/api/v1` (index of routes at that exact path) |
 | MCP (Streamable HTTP) | `http://127.0.0.1:3000/api/mcp` |
-| CLI | `npm run cli -- <command>`; target set by `AFILIA_URL` (default `http://127.0.0.1:3000`) |
+| CLI | `npm run cli -- <command>`; target set by `DAREN_URL` (default `http://127.0.0.1:3000`) |
 
 Use `127.0.0.1` or `localhost`. Without credentials the app answers only requests whose `Host` is `localhost`, `127.0.0.1` or `[::1]` (any port); other hosts get `403`.
 
 ## Access and local operator roles
 
-PostSprig has no user accounts. Access is decided by two environment variables, read by `src/proxy.ts` and `src/lib/api/auth.ts`.
+Daren has no user accounts. Access is decided by two environment variables, read by `src/proxy.ts` and `src/lib/api/auth.ts`.
 
 | Configuration | Dashboard | REST `/api/v1` and MCP `/api/mcp` |
 | --- | --- | --- |
-| Neither `POSTSPRIG_ADMIN_PASSWORD` nor `AFILIA_API_KEY` set (default local demo) | Open on a localhost `Host` | Open on a localhost `Host` |
-| Both set, with different values | HTTP Basic auth, user `admin`, password `POSTSPRIG_ADMIN_PASSWORD` | `Authorization: Bearer <AFILIA_API_KEY>` |
+| Neither `DAREN_ADMIN_PASSWORD` nor `DAREN_API_KEY` set (default local demo) | Open on a localhost `Host` | Open on a localhost `Host` |
+| Both set, with different values | HTTP Basic auth, user `admin`, password `DAREN_ADMIN_PASSWORD` | `Authorization: Bearer <DAREN_API_KEY>` |
 | Only one set, or both equal | `503` (plain text) | `503` (plain text) |
 
 Two roles follow from this:
@@ -50,7 +50,7 @@ Two roles follow from this:
 
 In the open local demo anyone who can reach the port has both roles. Set both secrets to separate them: give the password to the person who approves, the API key to agents.
 
-The audit log (`GET /api/v1/activity`, dashboard **Agent & API**) records the source, not a person. REST callers may send `X-Afilia-Source: cli` or `mcp`; any other value, including `ui`, is recorded as `api`. An integration cannot act as `ui`.
+The audit log (`GET /api/v1/activity`, dashboard **Agent & API**) records the source, not a person. REST callers may send `X-Daren-Source: cli` or `mcp`; any other value, including `ui`, is recorded as `api`. An integration cannot act as `ui`.
 
 ## Approval boundary
 
@@ -58,9 +58,9 @@ Guardrail `requireApproval` is `true` by default.
 
 | Action | Through REST / MCP / CLI | Approval queue? |
 | --- | --- | --- |
-| Outreach messages: `POST /outreach/send`, `send_outreach`, `afilia send` | Yes | **Yes** while `requireApproval` is on. Items that pass the guardrails are stored as `pending_approval`; nothing reaches the creator and no quota is used until an operator approves |
-| Inbox replies: `POST /inbox/{id}`, `reply_to_creator`, `afilia reply` | Yes | **No.** Sent immediately |
-| Sample decisions: `POST /samples/review`, `review_sample_requests`, `afilia approve` / `afilia reject` | Yes | **No.** Applied immediately |
+| Outreach messages: `POST /outreach/send`, `send_outreach`, `daren send` | Yes | **Yes** while `requireApproval` is on. Items that pass the guardrails are stored as `pending_approval`; nothing reaches the creator and no quota is used until an operator approves |
+| Inbox replies: `POST /inbox/{id}`, `reply_to_creator`, `daren reply` | Yes | **No.** Sent immediately |
+| Sample decisions: `POST /samples/review`, `review_sample_requests`, `daren approve` / `daren reject` | Yes | **No.** Applied immediately |
 | Approve or reject queued outreach | **No** (`POST /api/v1/approvals` → `405`, no MCP tool, no CLI command) | Dashboard **Approvals** only |
 | Change guardrails, including `requireApproval` | **No** (`PATCH /api/v1/guardrails` → `405`, no MCP tool) | Dashboard **Agent & API** only |
 | Do-not-contact list, demo reset, sample milestones | **No** | Dashboard only |
@@ -75,10 +75,10 @@ Because replies and sample decisions are immediate and cannot be undone, the MCP
 | --- | --- | --- |
 | read | No intended change | `GET /overview`, `search_creators` |
 | audit-only | Writes one audit-log entry, nothing else | `POST /outreach/plan`, `plan_outreach` |
-| write-local | Changes PostSprig data only | `POST /campaigns`; `GET /inbox/{id}` and `read_conversation` (mark read) |
+| write-local | Changes Daren data only | `POST /campaigns`; `GET /inbox/{id}` and `read_conversation` (mark read) |
 | write-external | Reaches a creator or the shop | `POST /outreach/send` (when not queued), `POST /inbox/{id}`, `POST /samples/review` |
 
-Demo side effects on any request: the first request creates and seeds `.data/afilia.json` (or `$AFILIA_DATA_DIR/afilia.json`); reads that touch quota, conversations or samples deliver simulated creator replies that are due and reset the weekly quota after Monday 00:00 UTC. A new conversation may get a simulated reply 12–81 seconds after it is sent, sometimes with a new `PENDING` sample request.
+Demo side effects on any request: the first request creates and seeds `.data/daren.json` (or `$DAREN_DATA_DIR/daren.json`); reads that touch quota, conversations or samples deliver simulated creator replies that are due and reset the weekly quota after Monday 00:00 UTC. A new conversation may get a simulated reply 12–81 seconds after it is sent, sometimes with a new `PENDING` sample request.
 
 ## Limits
 
@@ -123,11 +123,11 @@ New ids are generated as `<prefix>_<random>`: `cmp_`, `or_` (outreach record), `
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `403` text "This demo requires localhost or configured authentication." | Open demo reached through a LAN IP or another hostname | Use `http://127.0.0.1:3000`, or set both secrets |
-| `503` text "Configure separate POSTSPRIG_ADMIN_PASSWORD and AFILIA_API_KEY values." | Only one secret set, or both equal | Set both, with different values, or neither |
-| `401` `{"error":"Missing or invalid API key"}` | `AFILIA_API_KEY` is set and the header is missing or wrong | Send `Authorization: Bearer <key>`; for the CLI export `AFILIA_API_KEY` |
-| `503` `{"error":"API credentials required"}` | `AFILIA_MODE=live` without `AFILIA_API_KEY` | Unset `AFILIA_MODE` for the demo |
-| `422` "Stored shop requires separate dashboard and API credentials" or "The experimental adapter has no authorized shop…" | `AFILIA_MODE=live` | Unset `AFILIA_MODE` |
-| CLI: "✗ Cannot reach PostSprig at <url>. Check AFILIA_URL and start the server (npm run dev)." | Nothing listening at `AFILIA_URL` | Run `npm run dev`; check `AFILIA_URL` |
+| `503` text "Configure separate DAREN_ADMIN_PASSWORD and DAREN_API_KEY values." | Only one secret set, or both equal | Set both, with different values, or neither |
+| `401` `{"error":"Missing or invalid API key"}` | `DAREN_API_KEY` is set and the header is missing or wrong | Send `Authorization: Bearer <key>`; for the CLI export `DAREN_API_KEY` |
+| `503` `{"error":"API credentials required"}` | `DAREN_MODE=live` without `DAREN_API_KEY` | Unset `DAREN_MODE` for the demo |
+| `422` "Stored shop requires separate dashboard and API credentials" or "The experimental adapter has no authorized shop…" | `DAREN_MODE=live` | Unset `DAREN_MODE` |
+| CLI: "✗ Cannot reach Daren at <url>. Check DAREN_URL and start the server (npm run dev)." | Nothing listening at `DAREN_URL` | Run `npm run dev`; check `DAREN_URL` |
 | CLI: `✗ This demo requires localhost… (HTTP 403)` or `✗ Configure separate… (HTTP 503)` | The proxy answered with plain text (the `403` / `503` rows above) | See those rows |
 | CLI: `✗ Unknown option …` or `✗ Missing <…>` | Usage error; nothing was sent | Run `npm run cli -- help <command>` ([cli.md](cli.md#argument-parsing)) |
 | `400` "Expected a JSON request body" | Missing or malformed body on a POST | Send valid JSON |
@@ -136,13 +136,13 @@ New ids are generated as `<prefix>_<random>`: `cmp_`, `or_` (outreach record), `
 | Every sent item is `pending_approval` | `requireApproval` is on (default) | Expected; an operator approves in **Approvals** |
 | Item `blocked` with `reasons` | A guardrail refused it | Fix the cause; do not resend unchanged. See [rest-api.md](rest-api.md#blocked-reasons) |
 | Plan returns fewer items than `limit` | Already contacted, ineligible, under `minFollowers`, on do-not-contact, or already queued creators are skipped | Widen `filters` or use another product |
-| `422` "Invalid shop data. The original file was preserved…" | `.data/afilia.json` is unreadable or invalid | Restore a backup, or reset (below) |
-| `422` "Could not save shop data…" | Data directory not writable or disk full | Check permissions of `.data/` or `AFILIA_DATA_DIR` |
-| Want a clean demo | — | Dashboard **Shop settings → Reset demo data**. Alternatively stop the server and remove `.data/afilia.json`; it is re-seeded on the next request (all demo changes are lost) |
+| `422` "Invalid shop data. The original file was preserved…" | `.data/daren.json` is unreadable or invalid | Restore a backup, or reset (below) |
+| `422` "Could not save shop data…" | Data directory not writable or disk full | Check permissions of `.data/` or `DAREN_DATA_DIR` |
+| Want a clean demo | — | Dashboard **Shop settings → Reset demo data**. Alternatively stop the server and remove `.data/daren.json`; it is re-seeded on the next request (all demo changes are lost) |
 
 ## Keeping these docs accurate
 
-The sources of truth are `src/lib/api/router.ts`, `src/lib/api/schemas.ts`, `src/lib/api/auth.ts`, `src/proxy.ts`, `src/lib/core/service.ts`, `src/lib/core/guardrails.ts`, `src/lib/mcp/server.ts` and `bin/afilia.mjs`. When a route, schema or tool changes, update [openapi.json](openapi.json) and the matching page, then re-check:
+The sources of truth are `src/lib/api/router.ts`, `src/lib/api/schemas.ts`, `src/lib/api/auth.ts`, `src/proxy.ts`, `src/lib/core/service.ts`, `src/lib/core/guardrails.ts`, `src/lib/mcp/server.ts` and `bin/daren.mjs`. When a route, schema or tool changes, update [openapi.json](openapi.json) and the matching page, then re-check:
 
 ```bash
 npx @redocly/cli lint docs/integrations/openapi.json
