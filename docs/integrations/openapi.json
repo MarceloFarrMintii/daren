@@ -1,0 +1,2531 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PostSprig REST API",
+    "version": "v1",
+    "summary": "Local REST API of the PostSprig open-source affiliate manager.",
+    "description": "Describes `src/lib/api/router.ts`. Every success body is `{ \"data\": … }` except `GET /api/v1`.\n\nThe default target is the local simulated demo shop (`npm run dev`, http://127.0.0.1:3000). Shop name, creators, products and images are simulated. No production TikTok Shop behaviour is verified by this document.\n\nApprovals and guardrail settings are read-only here; they change only in the dashboard.\n\nOptional header `X-Afilia-Source: cli | mcp` tags audit-log entries. Any other value, or none, is recorded as `api`.\n\n`x-postsprig-effect`: `read` (no intended change; the demo clock may still deliver due simulated replies), `audit-only` (writes an audit entry), `write-local` (changes PostSprig data), `write-external` (reaches creators or the shop).",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000",
+      "description": "Local development server (npm run dev)"
+    }
+  ],
+  "security": [
+    {},
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Meta",
+      "description": "Route table."
+    },
+    {
+      "name": "Shop",
+      "description": "Overview, products, quota, report, guardrails and audit log."
+    },
+    {
+      "name": "Creators",
+      "description": "Marketplace search and creator detail."
+    },
+    {
+      "name": "Campaigns",
+      "description": "Outreach campaigns."
+    },
+    {
+      "name": "Outreach",
+      "description": "Plan, send and inspect the approval queue."
+    },
+    {
+      "name": "Inbox",
+      "description": "Creator conversations."
+    },
+    {
+      "name": "Samples",
+      "description": "Free-sample applications."
+    }
+  ],
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "operationId": "getIndex",
+        "tags": [
+          "Meta"
+        ],
+        "summary": "List endpoints",
+        "description": "Returns the route table and the shop mode. Not wrapped in `data`.",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Route table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiIndex"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "operationId": "getOverview",
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Shop overview",
+        "description": "KPIs, quota, 30 days of sales, funnel, the 8 latest activity entries, campaigns and products.",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Overview"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/creators": {
+      "get": {
+        "operationId": "searchCreators",
+        "tags": [
+          "Creators"
+        ],
+        "summary": "Search and rank creators",
+        "description": "Filters the marketplace, then ranks by fit (0–100). The shop returns at most `limit` creators (default 60) before ranking.",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Free text: handle, name, bio or category."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Category"
+              }
+            },
+            "description": "Repeat for several categories. URL-encode `&` as `%26`.",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "minFollowers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Minimum followers."
+          },
+          {
+            "name": "maxFollowers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "description": "Maximum followers."
+          },
+          {
+            "name": "minGmv",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            },
+            "description": "Minimum 30-day GMV, USD."
+          },
+          {
+            "name": "minEngagement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "Minimum engagement rate, 0–1."
+          },
+          {
+            "name": "productId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Rank for this product's category."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Default 60."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RankedCreator"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/creators/{id}": {
+      "get": {
+        "operationId": "getCreator",
+        "tags": [
+          "Creators"
+        ],
+        "summary": "Creator detail",
+        "description": "Profile, conversation, samples, outreach history and do-not-contact flag. `id` may be a creator id or a handle (with or without `@`).",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Creator id or handle."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CreatorDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "listProducts",
+        "tags": [
+          "Shop"
+        ],
+        "summary": "List products",
+        "description": "Products available for affiliate campaigns.",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns": {
+      "get": {
+        "operationId": "listCampaigns",
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "List campaigns",
+        "description": "Campaigns with product and stats.",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CampaignWithStats"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCampaign",
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Create a campaign",
+        "description": "Creates an `active` campaign and logs `campaign.create`. Missing filters default to the product's category. Unknown product → 422.",
+        "x-postsprig-effect": "write-local",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCampaignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Campaign"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/outreach/plan": {
+      "post": {
+        "operationId": "planOutreach",
+        "tags": [
+          "Outreach"
+        ],
+        "summary": "Plan outreach (sends nothing)",
+        "description": "Ranks creators not yet contacted, eligible, above the follower minimum, not on do-not-contact and not already queued, then drafts one message each and runs the guardrails. Sends nothing; writes one `outreach.plan` audit entry. Unknown campaign → 422.",
+        "x-postsprig-effect": "audit-only",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanOutreachRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlanResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/outreach/send": {
+      "post": {
+        "operationId": "sendOutreach",
+        "tags": [
+          "Outreach"
+        ],
+        "summary": "Send or queue invitations",
+        "description": "Checks guardrails per creator. With `requireApproval` on (the default), every item that passes is stored as `pending_approval` and nothing reaches creators until a human approves it in the dashboard. With it off, items are sent and use weekly quota. Per-item failures return 200 with `status: blocked`. Not idempotent. Unknown campaign → 422.",
+        "x-postsprig-effect": "write-external",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOutreachRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SendResult"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals": {
+      "get": {
+        "operationId": "listApprovals",
+        "tags": [
+          "Outreach"
+        ],
+        "summary": "List pending approvals",
+        "description": "Messages with status `pending_approval`. Read-only: approving or rejecting is dashboard-only (POST returns 405).",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Approval"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/inbox": {
+      "get": {
+        "operationId": "listInbox",
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "List conversations",
+        "description": "Conversation summaries.",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "unread",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "`1` returns only conversations with unread messages. Any other value is ignored."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InboxItem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/inbox/{id}": {
+      "get": {
+        "operationId": "getConversation",
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "Read a conversation (marks it read)",
+        "description": "Full message list. Side effect: sets `unread` to 0.",
+        "x-postsprig-effect": "write-local",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Conversation id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ConversationDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "replyToConversation",
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "Reply in a conversation",
+        "description": "Sends immediately to the creator. No approval queue. Refused with 422 when the text is empty, too long, has an unfilled {{placeholder}} or a blocked phrase, the creator is on do-not-contact, the unanswered limit is reached, or the conversation is unknown.",
+        "x-postsprig-effect": "write-external",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Conversation id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "messageId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "messageId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/inbox/{id}/suggest": {
+      "get": {
+        "operationId": "suggestReply",
+        "tags": [
+          "Inbox"
+        ],
+        "summary": "Draft a reply",
+        "description": "Rule-based draft. Sends nothing and does not mark the conversation read. Unknown conversation → 422.",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Conversation id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/samples": {
+      "get": {
+        "operationId": "listSamples",
+        "tags": [
+          "Samples"
+        ],
+        "summary": "List sample requests",
+        "description": "Sample applications with creator and product.",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SampleStatus"
+            },
+            "description": "Filter by status. Omit for all."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SampleWithContext"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/samples/review": {
+      "post": {
+        "operationId": "reviewSamples",
+        "tags": [
+          "Samples"
+        ],
+        "summary": "Approve or decline sample requests",
+        "description": "Takes effect immediately (no approval queue). Records a decision only; shipping is separate. Duplicate ids are ignored. A batch where every id is already decided returns 422; an unknown id stops the batch with 422.",
+        "x-postsprig-effect": "write-external",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewSamplesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SampleApplication"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/quota": {
+      "get": {
+        "operationId": "getQuota",
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Weekly outreach quota",
+        "description": "New conversations use quota; replies in existing ones do not.",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Quota"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/report": {
+      "get": {
+        "operationId": "getReport",
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Sales and outreach report",
+        "description": "GMV, orders and outreach results for the last N days.",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "description": "Default 30."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Report"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/guardrails": {
+      "get": {
+        "operationId": "getGuardrails",
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Current guardrails",
+        "description": "Read-only. Changing guardrails is dashboard-only (PATCH returns 405).",
+        "x-postsprig-effect": "read",
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Guardrails"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/activity": {
+      "get": {
+        "operationId": "listActivity",
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Audit log",
+        "description": "Newest first. The log keeps the latest 300 entries.",
+        "x-postsprig-effect": "read",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            },
+            "description": "Default 50."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "description": "Only entries from this source."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is wrapped in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Activity"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Required only when `AFILIA_API_KEY` is set. Value: the key itself."
+      }
+    },
+    "schemas": {
+      "Category": {
+        "type": "string",
+        "enum": [
+          "Beauty & Personal Care",
+          "Fashion",
+          "Home & Kitchen",
+          "Health",
+          "Sports & Outdoors",
+          "Food & Beverage",
+          "Pet Supplies",
+          "Electronics",
+          "Baby & Maternity"
+        ]
+      },
+      "Source": {
+        "type": "string",
+        "enum": [
+          "ui",
+          "api",
+          "mcp",
+          "cli",
+          "system"
+        ],
+        "description": "Who performed an action. `ui` is the dashboard; `system` is internal (seed and demo walkthroughs)."
+      },
+      "SampleStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "SHIPPED",
+          "CONTENT_POSTED"
+        ]
+      },
+      "OutreachStatus": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "pending_approval",
+          "rejected",
+          "blocked"
+        ]
+      },
+      "CreatorFilters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Free text matched against handle, name, bio or category."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          "minFollowers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxFollowers": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "minGmv": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Minimum affiliate GMV in the last 30 days, USD."
+          },
+          "minEngagement": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Minimum engagement rate, 0–1."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": []
+      },
+      "Creator": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string",
+            "description": "Without the leading @."
+          },
+          "name": {
+            "type": "string"
+          },
+          "hue": {
+            "type": "number"
+          },
+          "followers": {
+            "type": "integer"
+          },
+          "gmv30d": {
+            "type": "number",
+            "description": "Affiliate GMV, last 30 days, USD."
+          },
+          "unitsSold30d": {
+            "type": "integer"
+          },
+          "avgViews": {
+            "type": "number"
+          },
+          "engagementRate": {
+            "type": "number",
+            "description": "0–1."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          "region": {
+            "type": "string"
+          },
+          "contentMix": {
+            "type": "object",
+            "properties": {
+              "video": {
+                "type": "number"
+              },
+              "live": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "video",
+              "live"
+            ]
+          },
+          "bio": {
+            "type": "string"
+          },
+          "eligible": {
+            "type": "boolean",
+            "description": "Eligible for new outreach this week."
+          }
+        },
+        "required": [
+          "id",
+          "handle",
+          "name",
+          "hue",
+          "followers",
+          "gmv30d",
+          "unitsSold30d",
+          "avgViews",
+          "engagementRate",
+          "categories",
+          "region",
+          "contentMix",
+          "bio",
+          "eligible"
+        ]
+      },
+      "RankedCreator": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Creator"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Fit score."
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contacted": {
+                "type": "boolean",
+                "description": "The shop already has a conversation with this creator."
+              }
+            },
+            "required": [
+              "score",
+              "reasons",
+              "contacted"
+            ]
+          }
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "commissionRate": {
+            "type": "number",
+            "description": "Default commission, percent."
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "hue": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "price",
+          "commissionRate",
+          "category",
+          "hue",
+          "stock"
+        ]
+      },
+      "Campaign": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "commissionRate": {
+            "type": "number"
+          },
+          "template": {
+            "type": "string"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/CreatorFilters"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "done"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "Creation time. Unix epoch milliseconds."
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "productId",
+          "commissionRate",
+          "template",
+          "filters",
+          "status",
+          "createdAt",
+          "createdBy"
+        ]
+      },
+      "CampaignWithStats": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Campaign"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "product": {
+                "$ref": "#/components/schemas/Product"
+              },
+              "stats": {
+                "type": "object",
+                "properties": {
+                  "sent": {
+                    "type": "integer",
+                    "description": "Distinct creators with a sent message."
+                  },
+                  "pending": {
+                    "type": "integer",
+                    "description": "Messages awaiting approval."
+                  },
+                  "replied": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sent",
+                  "pending",
+                  "replied"
+                ]
+              }
+            },
+            "required": [
+              "stats"
+            ]
+          }
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "seller",
+              "creator"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "PRODUCT_CARD",
+              "TARGET_COLLABORATION_CARD",
+              "FREE_SAMPLE_CARD"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "at": {
+            "type": "integer",
+            "description": "Message time. Unix epoch milliseconds."
+          },
+          "commissionRate": {
+            "type": "number",
+            "description": "Commission percentage on a campaign product card, when supplied."
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "type",
+          "at"
+        ]
+      },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "integer",
+            "description": "Last activity. Unix epoch milliseconds."
+          }
+        },
+        "required": [
+          "id",
+          "creatorId",
+          "messages",
+          "unread",
+          "updatedAt"
+        ]
+      },
+      "ConversationDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Conversation"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "creator": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Creator"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "remainingBeforeReply": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Seller messages still allowed before the creator must answer."
+              }
+            },
+            "required": [
+              "creator",
+              "remainingBeforeReply"
+            ]
+          }
+        ]
+      },
+      "InboxItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "integer",
+            "description": "Last activity. Unix epoch milliseconds."
+          },
+          "lastMessage": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "awaitingUs": {
+            "type": "boolean",
+            "description": "The last text message came from the creator."
+          },
+          "creator": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Creator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "creatorId",
+          "unread",
+          "updatedAt",
+          "awaitingUs",
+          "creator"
+        ]
+      },
+      "SampleApplication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SampleStatus"
+          },
+          "appliedAt": {
+            "type": "integer",
+            "description": "Application time. Unix epoch milliseconds."
+          },
+          "note": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "integer",
+            "description": "Decision time. Unix epoch milliseconds."
+          },
+          "shippedAt": {
+            "type": "integer",
+            "description": "Ship time. Unix epoch milliseconds."
+          },
+          "deliveredAt": {
+            "type": "integer",
+            "description": "Delivery time. Unix epoch milliseconds."
+          },
+          "postedAt": {
+            "type": "integer",
+            "description": "Post time. Unix epoch milliseconds."
+          },
+          "followedUpAt": {
+            "type": "integer",
+            "description": "Time of the optional manual demo check-in in Unix epoch milliseconds."
+          }
+        },
+        "required": [
+          "id",
+          "creatorId",
+          "productId",
+          "status",
+          "appliedAt"
+        ]
+      },
+      "SampleWithContext": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SampleApplication"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "creator": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Creator"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "product": {
+                "$ref": "#/components/schemas/Product"
+              }
+            },
+            "required": [
+              "creator"
+            ]
+          }
+        ]
+      },
+      "Quota": {
+        "type": "object",
+        "properties": {
+          "weeklyLimit": {
+            "type": "integer"
+          },
+          "used": {
+            "type": "integer"
+          },
+          "resetsAt": {
+            "type": "integer",
+            "description": "Next reset. Unix epoch milliseconds."
+          }
+        },
+        "required": [
+          "weeklyLimit",
+          "used",
+          "resetsAt"
+        ]
+      },
+      "SalesDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "gmv": {
+            "type": "number"
+          },
+          "orders": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "gmv",
+          "orders"
+        ]
+      },
+      "Guardrails": {
+        "type": "object",
+        "properties": {
+          "maxMessagesBeforeReply": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "cooldownDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "dailyCap": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          },
+          "minFollowers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quotaReservePct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percentage of the weekly quota held back for every source."
+          },
+          "requireApproval": {
+            "type": "boolean",
+            "description": "New invitations from API, MCP and CLI wait for a dashboard decision."
+          },
+          "blockedPhrases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "maxMessagesBeforeReply",
+          "cooldownDays",
+          "dailyCap",
+          "minFollowers",
+          "quotaReservePct",
+          "requireApproval",
+          "blockedPhrases"
+        ]
+      },
+      "OutreachRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "campaignId": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "conversationId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OutreachStatus"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "at": {
+            "type": "integer",
+            "description": "Record time. Unix epoch milliseconds."
+          }
+        },
+        "required": [
+          "id",
+          "creatorId",
+          "text",
+          "status",
+          "source",
+          "at"
+        ]
+      },
+      "Approval": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OutreachRecord"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "creator": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Creator"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "campaign": {
+                "$ref": "#/components/schemas/Campaign"
+              }
+            },
+            "required": [
+              "creator"
+            ]
+          }
+        ]
+      },
+      "SendResult": {
+        "type": "object",
+        "properties": {
+          "creatorId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OutreachStatus"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conversationId": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string",
+            "description": "Outreach record id. Empty string when nothing was recorded (unknown creator, duplicate in batch, concurrent send)."
+          }
+        },
+        "required": [
+          "creatorId",
+          "status",
+          "recordId"
+        ]
+      },
+      "PlanItem": {
+        "type": "object",
+        "properties": {
+          "creator": {
+            "$ref": "#/components/schemas/RankedCreator"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "Draft rendered from the template."
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Guardrail reasons. Empty means the draft can be sent."
+          }
+        },
+        "required": [
+          "creator",
+          "score",
+          "reasons",
+          "message",
+          "blocked"
+        ]
+      },
+      "PlanResult": {
+        "type": "object",
+        "properties": {
+          "campaign": {
+            "$ref": "#/components/schemas/Campaign"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Product"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            }
+          },
+          "quota": {
+            "$ref": "#/components/schemas/Quota"
+          },
+          "guardrails": {
+            "$ref": "#/components/schemas/Guardrails"
+          }
+        },
+        "required": [
+          "items",
+          "quota",
+          "guardrails"
+        ]
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "integer",
+            "description": "Action time. Unix epoch milliseconds."
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "action": {
+            "type": "string",
+            "examples": [
+              "outreach.send",
+              "inbox.reply",
+              "sample.review"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "source",
+          "action",
+          "summary"
+        ]
+      },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "shopName": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ]
+          },
+          "quota": {
+            "$ref": "#/components/schemas/Quota"
+          },
+          "kpis": {
+            "type": "object",
+            "properties": {
+              "gmv30": {
+                "type": "number"
+              },
+              "gmvChange": {
+                "type": "number",
+                "description": "Fraction vs the previous 30 days."
+              },
+              "orders30": {
+                "type": "integer"
+              },
+              "contactedWeek": {
+                "type": "integer"
+              },
+              "replyRate": {
+                "type": "number"
+              },
+              "pendingSamples": {
+                "type": "integer"
+              },
+              "pendingApprovals": {
+                "type": "integer"
+              },
+              "unread": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "gmv30",
+              "gmvChange",
+              "orders30",
+              "contactedWeek",
+              "replyRate",
+              "pendingSamples",
+              "pendingApprovals",
+              "unread"
+            ]
+          },
+          "sales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesDay"
+            }
+          },
+          "funnel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "stage",
+                "value"
+              ]
+            }
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Activity"
+            },
+            "description": "Latest 8 entries."
+          },
+          "agentActions24h": {
+            "type": "integer"
+          },
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Campaign"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          }
+        },
+        "required": [
+          "shopName",
+          "mode",
+          "quota",
+          "kpis",
+          "sales",
+          "funnel",
+          "activity",
+          "agentActions24h",
+          "campaigns",
+          "products"
+        ]
+      },
+      "CreatorDetail": {
+        "type": "object",
+        "properties": {
+          "creator": {
+            "$ref": "#/components/schemas/Creator"
+          },
+          "conversation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Conversation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleApplication"
+            }
+          },
+          "outreach": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutreachRecord"
+            }
+          },
+          "doNotContact": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "creator",
+          "conversation",
+          "samples",
+          "outreach",
+          "doNotContact"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "gmv": {
+            "type": "number"
+          },
+          "orders": {
+            "type": "integer"
+          },
+          "sales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SalesDay"
+            }
+          },
+          "outreach": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "byAgent": {
+                "type": "integer",
+                "description": "Sources mcp + api + cli."
+              },
+              "byHuman": {
+                "type": "integer",
+                "description": "Source ui."
+              }
+            },
+            "required": [
+              "total",
+              "byAgent",
+              "byHuman"
+            ]
+          },
+          "conversations": {
+            "type": "integer"
+          },
+          "replied": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "gmv",
+          "orders",
+          "sales",
+          "outreach",
+          "conversations",
+          "replied"
+        ]
+      },
+      "ApiIndex": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "const": "v1"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "live"
+            ]
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "GET",
+                    "POST",
+                    "PATCH"
+                  ]
+                },
+                "path": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "method",
+                "path",
+                "summary"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "mode",
+          "endpoints"
+        ]
+      },
+      "CreateCampaignRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Trimmed before validation."
+          },
+          "productId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Must be a product returned by GET /api/v1/products."
+          },
+          "commissionRate": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 80,
+            "description": "Percent. Defaults to the product's rate."
+          },
+          "template": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Placeholders: {{first_name}} {{name}} {{handle}} {{category}} {{product}} {{commission}} {{gmv}} {{followers}}. Defaults to the built-in template."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/CreatorFilters"
+          }
+        },
+        "required": [
+          "name",
+          "productId"
+        ]
+      },
+      "PlanOutreachRequest": {
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "filters": {
+            "$ref": "#/components/schemas/CreatorFilters"
+          },
+          "template": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "commissionRate": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 80
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Default 20."
+          }
+        },
+        "required": []
+      },
+      "SendOutreachRequest": {
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "description": "Product for the collaboration card. Defaults to the campaign's product."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "creatorId": {
+                  "type": "string",
+                  "description": "Creator id or handle."
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "creatorId",
+                "message"
+              ]
+            },
+            "description": "One personalized message per creator."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ReplyRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Trimmed before validation."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "ReviewSamplesRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Stored as the sample note in the demo shop."
+          }
+        },
+        "required": [
+          "ids",
+          "decision"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Validation issues (400 only)."
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid query or body. `issues` lists validation problems.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Invalid request",
+              "issues": []
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "`AFILIA_API_KEY` is set and the bearer key is missing or wrong.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Missing or invalid API key"
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string",
+              "const": "Bearer"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No route or resource with this id.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Not found"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "The service refused the request (unknown campaign, product, conversation or sample; reply guardrail; storage error).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Unknown campaign cmp_x"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Authentication is misconfigured. JSON `{\"error\":\"API credentials required\"}` in live mode without a key, or a plain-text message from the proxy when the admin password and API key are not both set and different.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          },
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
