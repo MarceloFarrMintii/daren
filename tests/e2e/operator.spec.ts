@@ -19,6 +19,8 @@ test("approval demo queues three, sends one, rejects one, and rechecks policy on
   const quota = (await data(p,"quota")).used
   await button(p,"Try approval demo").click()
   await expect(p).toHaveURL(/\/approvals$/)
+  const star = p.getByRole("link",{name:"Star on GitHub"})
+  await expect(star).toHaveCount(0)
   const accept = button(p,"Approve & send")
   await expect(accept).toHaveCount(3)
   expect((await data(p,"quota")).used).toBe(quota)
@@ -35,6 +37,9 @@ test("approval demo queues three, sends one, rejects one, and rechecks policy on
   await p.goto("/approvals")
   await accept.click()
   await expect(p.getByText("No invitations waiting")).toBeVisible()
+  await expect(star).toHaveAttribute("href","https://github.com/MarceloFarrMintii/postsprig")
+  await expect(star).toHaveAttribute("rel","noopener noreferrer")
+  await expect(star).toHaveAttribute("target","_blank")
   expect((await data(p,"quota")).used).toBe(quota+1)
   await p.goto("/agent?source=ui#audit")
   await expect(p.getByText(/1 blocked by guardrails/)).toBeVisible()

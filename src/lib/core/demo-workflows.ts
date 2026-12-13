@@ -9,6 +9,11 @@ function assertDemo() {
   }
 }
 
+/** Seeded history and integration traffic must not count as a completed walkthrough. */
+export function reviewedExample() {
+  return load().outreach.some((record) => record.source === "system" && record.status !== "pending_approval")
+}
+
 /** A deterministic preview of the queue. No LLM call or API token required. */
 export async function queueExample() {
   assertDemo()

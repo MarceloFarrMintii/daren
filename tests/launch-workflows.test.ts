@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import * as svc from "@/lib/core/service"
-import { markMilestone, queueExample } from "@/lib/core/demo-workflows"
+import { markMilestone, queueExample, reviewedExample } from "@/lib/core/demo-workflows"
 import { sampleMetrics } from "@/lib/core/sample-metrics"
 import { load, mutate } from "@/lib/core/store"
 import type { SampleApplication } from "@/lib/core/types"
@@ -48,6 +48,16 @@ const quotaUsed = async () => (await svc.provider().getQuota()).used
 /* ------------------------------------------------------------ queueExample */
 
 describe("queueExample", () => {
+  it("distinguishes a real demo decision from seeded activity, pending drafts and a reset", async () => {
+    expect(reviewedExample()).toBe(false)
+    await queueExample()
+    expect(reviewedExample()).toBe(false)
+    await svc.decideApprovals(pending().map((row) => row.id), false, "ui")
+    expect(reviewedExample()).toBe(true)
+    await svc.resetDemo()
+    expect(reviewedExample()).toBe(false)
+  })
+
   it("queues drafts from the system for human approval without spending quota", async () => {
     const before = await quotaUsed()
     const count = await queueExample()

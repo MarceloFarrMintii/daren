@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { CheckCheckIcon, ShieldCheckIcon } from "lucide-react"
+import { CheckCheckIcon, ShieldCheckIcon, StarIcon } from "lucide-react"
 import { ApprovalActions } from "@/components/app/action-buttons"
 import { CreatorAvatar } from "@/components/app/creator-avatar"
 import { PageHeader } from "@/components/app/page-header"
@@ -8,6 +8,8 @@ import { TryDemo } from "@/components/app/try-demo"
 import * as svc from "@/lib/core/service"
 import { compact, money } from "@/lib/format"
 import { getCopy } from "@/lib/locale"
+import { reviewedExample } from "@/lib/core/demo-workflows"
+import { homepage } from "../../../../package.json"
 
 export default async function ApprovalsPage() {
   const [items, { t, ago }] = await Promise.all([svc.listApprovals(), getCopy()])
@@ -52,6 +54,16 @@ export default async function ApprovalsPage() {
           <p className="font-semibold">{t("No invitations waiting", "暂无待审核邀约")}</p>
           <p className="mb-2 max-w-sm text-sm text-muted-foreground">{demo && enabled ? t("Try the workflow with up to three example drafts from the Vitamin C campaign. No agent or account needed.","用维 C 活动的最多三条示例草稿体验审核流程，无需账号或智能体。") : t("New invitations queued for review will appear here.", "待审核的新邀约会在这里显示。")}</p>
           {demo && enabled && <TryDemo />}
+          {demo && reviewedExample() && (
+            <div className="mt-1 flex w-full max-w-md flex-wrap items-center justify-center gap-2 rounded-xl bg-[#eff7ee] px-4 py-3 text-sm">
+              <span>{t("Useful workflow? Save it for later.", "想保留这套流程？可以收藏项目。")}</span>
+              <a href={homepage} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-900/20 bg-white px-3 font-semibold text-brand hover:underline">
+                <StarIcon aria-hidden="true" className="size-4" />
+                {t("Star on GitHub", "在 GitHub 上点 Star")}
+              </a>
+            </div>
+          )}
           <Link className="text-sm font-medium text-brand" href="/inbox">{t("Open inbox","打开消息")} →</Link>
         </div>
       )}

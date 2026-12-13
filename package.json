@@ -49,6 +49,12 @@
   },
   "description": "Open-source simulator for TikTok Shop affiliate workflows with a bilingual dashboard, REST, MCP and CLI.",
   "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/MarceloFarrMintii/postsprig",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarceloFarrMintii/postsprig.git"
+  },
+  "bugs": "https://github.com/MarceloFarrMintii/postsprig/issues",
   "bin": {
     "afilia": "bin/afilia.mjs"
   },

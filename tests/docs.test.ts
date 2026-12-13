@@ -52,7 +52,12 @@ it("keeps local docs, anchors and image references inside the source package", (
 
 it.each(["en", "zh-CN"])("ships a working %s quick start and a compact animated walkthrough", (lang) => {
   const contents = read(lang === "en" ? "README.md" : "README.zh-CN.md")
-  expect(contents).toContain("npm ci\nnpm run dev")
+  const { homepage, repository } = JSON.parse(read("package.json"))
+  expect(homepage).toBe("https://github.com/MarceloFarrMintii/postsprig")
+  expect(repository.url).toBe("git+" + homepage + ".git")
+  expect(contents).toContain(`git clone ${homepage}.git\ncd postsprig\nnpm ci\nnpm run dev`)
+  expect(contents).toContain("★ Star")
+  expect(contents).not.toMatch(/\.zip\b/i)
   expect(contents).toContain("http://127.0.0.1:3000")
   expect(contents).toContain("npm run demo:agent")
   expect(contents).toContain("AGPL-3.0-only")

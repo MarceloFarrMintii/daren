@@ -20,9 +20,11 @@
 
 ## 在本地运行
 
-准备好 Node.js **22.22.0 或更高版本**及 npm，在源码目录中执行以下命令。
+准备好 Git、Node.js **22.22.0 或更高版本**和 npm，从 [GitHub](https://github.com/MarceloFarrMintii/postsprig) 克隆仓库并启动演示。已克隆仓库的话，进入项目目录后执行最后两条命令即可。
 
 ```sh
+git clone https://github.com/MarceloFarrMintii/postsprig.git
+cd postsprig
 npm ci
 npm run dev
 ```
@@ -43,6 +45,8 @@ npm run dev
 
 [达人库](docs/media/creators-zh-CN.webp) · [邀约审核](docs/media/approvals-zh-CN.webp) · [消息](docs/media/inbox-zh-CN.webp) · [样品管理](docs/media/samples-zh-CN.webp)
 </details>
+
+**下次还想用这套流程？** 在 [GitHub 仓库](https://github.com/MarceloFarrMintii/postsprig) 顶部点一下 **★ Star**，就能把 PostSprig 加入收藏。
 
 ## 哪些操作需要审核？
 

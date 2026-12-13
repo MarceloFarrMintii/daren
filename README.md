@@ -20,9 +20,11 @@ Plan creator invitations, review the exact words an agent proposes, and track wh
 
 ## Run it locally
 
-Use Node.js **22.22.0 or later** and npm. From the source directory, run the following commands in a terminal.
+Use Git, Node.js **22.22.0 or later** and npm. Clone [PostSprig on GitHub](https://github.com/MarceloFarrMintii/postsprig) and start the demo. If you already cloned it, run the last two commands from the project folder.
 
 ```sh
+git clone https://github.com/MarceloFarrMintii/postsprig.git
+cd postsprig
 npm ci
 npm run dev
 ```
@@ -43,6 +45,8 @@ If port 3000 is in use, run `npm run dev -- --port 3211` instead. Open [127.0.0.
 
 [Creator search](docs/media/creators-en.webp) · [Approvals](docs/media/approvals-en.webp) · [Inbox](docs/media/inbox-en.webp) · [Samples](docs/media/samples-en.webp)
 </details>
+
+**Want to use this workflow again?** Click **★ Star** at the top of [the GitHub repository](https://github.com/MarceloFarrMintii/postsprig) to save PostSprig for later.
 
 ## What needs approval?
 
