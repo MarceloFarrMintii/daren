@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/daren-on-dark.svg">
-    <img src="docs/media/daren-on-light.svg" width="200" alt="Daren">
+    <img src="docs/media/daren-on-light.svg" width="193" alt="Daren">
   </picture>
 </h1>
 
