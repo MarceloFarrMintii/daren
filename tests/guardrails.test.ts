@@ -28,7 +28,7 @@ describe("checkOutreach", () => {
   it("existing relationships do not use quota", () => {
     expect(checkOutreach({ ...base, quota: { ...base.quota, used: 300 }, existingRelationship: true })).toEqual([])
   })
-  it("never allows more unanswered messages than TikTok's limit of 5", () => {
+  it("never allows more unanswered messages than the demo limit of 5", () => {
     const r = checkOutreach({ ...base, settings: { ...DEFAULT_GUARDRAILS, maxMessagesBeforeReply: 99 }, unansweredInThread: 5, existingRelationship: true })
     expect(r.join(" ")).toMatch(/limit 5/)
   })

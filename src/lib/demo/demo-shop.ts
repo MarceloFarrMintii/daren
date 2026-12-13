@@ -304,7 +304,7 @@ export class DemoShop implements ShopProvider {
         s.demo.quotaUsed += 1
       }
       const unanswered = trailingSellerMessages(conv)
-      if (unanswered >= 5) throw new Error("TikTok allows at most 5 messages before the creator replies")
+      if (unanswered >= 5) throw new Error("The simulator allows at most 5 messages before the creator replies")
       const messageId = nextId(s, "m")
       conv.messages.push({ id: messageId, from: "seller", type: "TEXT", text: msg.text, at: now })
       if (msg.productId) conv.messages.push({ id: nextId(s, "m"), from: "seller", type: "TARGET_COLLABORATION_CARD", productId: msg.productId, commissionRate: msg.commissionRate, at: now + 1 })
@@ -334,7 +334,7 @@ export class DemoShop implements ShopProvider {
     return mutate((s) => {
       const conv = s.demo.conversations.find((c) => c.id === conversationId)
       if (!conv) throw new Error(`Unknown conversation ${conversationId}`)
-      if (trailingSellerMessages(conv) >= 5) throw new Error("TikTok allows at most 5 messages before the creator replies")
+      if (trailingSellerMessages(conv) >= 5) throw new Error("The simulator allows at most 5 messages before the creator replies")
       const messageId = nextId(s, "m")
       conv.messages.push({ id: messageId, from: "seller", type: "TEXT", text, at: Date.now() })
       conv.updatedAt = Date.now()

@@ -1,8 +1,9 @@
+import { claim, inFlight, takeInvitationTurn } from "./dispatch"
 import { commissionReply, sampleReply } from "./replies"
 import { DemoShop, seedState, trailingSellerMessages } from "../demo/demo-shop"
 import { TikTokShopClient } from "../tiktok/client"
 import { LiveShop } from "../tiktok/live-shop"
-import { checkOutreach, MESSAGE_MAX_CHARS, needsApproval, PLATFORM_MAX_MESSAGES } from "./guardrails"
+import { checkOutreach, hasPlaceholder, MESSAGE_MAX_CHARS, needsApproval, PLATFORM_MAX_MESSAGES } from "./guardrails"
 import { DEFAULT_TEMPLATE, renderTemplate, scoreCreator } from "./outreach"
 import { load, mutate, nextId, save } from "./store"
 import type {
@@ -195,31 +196,24 @@ export async function createCampaign(
 
 /* ---------------------------------------------------------------- outreach */
 
-/** Process-wide claims so a double click or a retried request cannot send twice while the first is in flight. */
-const inFlight = new Set<string>()
-function claim(key: string) {
-  if (inFlight.has(key)) return false
-  inFlight.add(key)
-  return true
-}
-
 const pendingFor = (s: { outreach: OutreachRecord[] }, creatorId: string, exceptId?: string) =>
   s.outreach.some((o) => o.creatorId === creatorId && o.status === "pending_approval" && o.id !== exceptId)
 
-/** Unanswered messages a reply may bring the thread to: one more than first outreach, never past TikTok's limit. */
+/** Unanswered messages a reply may bring the thread to: one more than first outreach, never past the simulator's limit. */
 const replyLimit = (g: Guardrails) => Math.min(g.maxMessagesBeforeReply + 1, PLATFORM_MAX_MESSAGES)
 
 async function guardrailContext(creator: Creator, text: string, conversations: Conversation[], batchCount: number, exceptRecordId?: string) {
   const shop = provider()
-  const s = load()
   const summary = conversations.find((c) => c.creatorId === creator.id)
   const conv = summary ? ((await shop.getConversation(summary.id)) ?? summary) : null
+  const quota = await shop.getQuota()
+  const s = load()
   return {
     creator,
     text,
     now: Date.now(),
     settings: s.guardrails,
-    quota: await shop.getQuota(),
+    quota,
     history: s.outreach,
     doNotContact: s.doNotContact,
     unansweredInThread: conv ? trailingSellerMessages(conv) : 0,
@@ -300,7 +294,7 @@ export async function sendOutreach(
   const productId = input.productId ?? campaign?.productId
   if (campaign && productId !== campaign.productId) throw new Error("The product must match this campaign")
   if (productId && !(await shop.listProducts()).some(p => p.id === productId)) throw new Error("Unknown product")
-  const queue = needsApproval(s.guardrails, source)
+  const initiallyQueued = needsApproval(s.guardrails, source)
   const conversations = [...(await shop.listConversations())]
   const results: SendResult[] = []
   const seen = new Set<string>()
@@ -321,8 +315,13 @@ export async function sendOutreach(
       results.push({ creatorId: creator.id, status: "blocked", reasons: ["Another message to this creator is being sent right now"], recordId: "" })
       continue
     }
+    const release = await takeInvitationTurn()
     try {
-      const reasons = checkOutreach(await guardrailContext(creator, item.message, conversations, 0))
+      const context = await guardrailContext(creator, item.message, conversations, 0)
+      const reasons = checkOutreach(context)
+      // Enabling review while this request is preparing must catch the batch.
+      // Disabling it must never auto-send a draft submitted for review.
+      const queue = initiallyQueued || needsApproval(context.settings, source)
       const record: OutreachRecord = {
         id: "",
         campaignId: campaign?.id,
@@ -350,6 +349,7 @@ export async function sendOutreach(
       })
       results.push({ creatorId: creator.id, status: record.status, reasons: record.reasons, conversationId: record.conversationId, recordId: record.id })
     } finally {
+      release()
       inFlight.delete(key)
     }
   }
@@ -379,6 +379,7 @@ export async function decideApprovals(ids: string[], approve: boolean, source: S
     if (!rec) continue
     const key = `creator:${rec.creatorId}`
     if (!claim(key)) continue
+    const release = await takeInvitationTurn()
     try {
       let status: OutreachRecord["status"] = "rejected"
       let reasons: string[] | undefined
@@ -411,6 +412,7 @@ export async function decideApprovals(ids: string[], approve: boolean, source: S
       })
       out.push({ creatorId: rec.creatorId, status, reasons, conversationId, recordId: id })
     } finally {
+      release()
       inFlight.delete(key)
     }
   }
@@ -466,14 +468,14 @@ export async function replyTo(conversationId: string, text: string, source: Sour
   const s = load()
   if (!text.trim()) throw new Error("Reply is empty")
   if (text.length > MESSAGE_MAX_CHARS) throw new Error(`Reply is longer than ${MESSAGE_MAX_CHARS} characters`)
-  if (/\{\{\s*\w+\s*\}\}/.test(text)) throw new Error("Reply has an unfilled {{placeholder}}")
+  if (hasPlaceholder(text)) throw new Error("Reply has an unfilled {{placeholder}}")
   const lower = text.toLowerCase()
   const hit = s.guardrails.blockedPhrases.find((p) => p && lower.includes(p.toLowerCase()))
   if (hit) throw new Error(`Reply contains blocked phrase "${hit}"`)
   if (s.doNotContact.includes(conv.creatorId)) throw new Error("Creator is on the do-not-contact list")
   const max = replyLimit(s.guardrails)
   if (trailingSellerMessages(conv) >= max) throw new Error(`Wait for the creator to reply (limit ${max} unanswered messages)`)
-  const key = `conversation:${conversationId}`
+  const key = `creator:${conv.creatorId}`
   if (!claim(key)) throw new Error("Another reply to this conversation is being sent")
   try {
     const res = await shop.reply(conversationId, text)
@@ -599,6 +601,7 @@ export async function report(days = 30) {
 
 export function resetDemo() {
   if (provider().mode !== "demo" || load().connection) throw new Error("Cannot reset a connected shop")
+  if (inFlight.size) throw new Error("A shop action is in progress. Wait for it to finish before resetting.")
   save(seedState())
   log("ui", "demo.reset", "Reset the demo shop")
 }

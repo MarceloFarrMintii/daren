@@ -34,6 +34,11 @@ export type GuardrailContext = {
   pendingApproval?: boolean
 }
 
+/** Refuse missing values, including non-English field names and malformed tags. */
+export function hasPlaceholder(text: string) {
+  return text.includes("{{") || text.includes("}}")
+}
+
 /** Returns the reasons a message must not be sent. Empty means it can go. */
 export function checkOutreach(ctx: GuardrailContext): string[] {
   const { creator, text, now, settings, quota, history } = ctx
@@ -68,7 +73,7 @@ export function checkOutreach(ctx: GuardrailContext): string[] {
   if (text.length > MESSAGE_MAX_CHARS) reasons.push(`Message is longer than ${MESSAGE_MAX_CHARS} characters`)
   const lower = text.toLowerCase()
   for (const p of settings.blockedPhrases) if (p && lower.includes(p.toLowerCase())) reasons.push(`Contains blocked phrase "${p}"`)
-  if (/\{\{\s*\w+\s*\}\}/.test(text)) reasons.push("Message has an unfilled {{placeholder}}")
+  if (hasPlaceholder(text)) reasons.push("Message has an unfilled {{placeholder}}")
 
   return reasons
 }

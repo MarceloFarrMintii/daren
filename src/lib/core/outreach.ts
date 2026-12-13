@@ -44,7 +44,7 @@ export function renderTemplate(template: string, c: Creator, product?: Product, 
     gmv: "$" + compact(c.gmv30d),
     followers: compact(c.followers),
   }
-  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => vars[k] ?? m)
+  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => Object.hasOwn(vars, k) ? vars[k] ?? m : m)
 }
 
 function percentile(values: number[], v: number) {
